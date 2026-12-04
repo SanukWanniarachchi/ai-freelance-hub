@@ -1,0 +1,197 @@
+:root {
+    --hub-sidebar-bg: #13252f;
+    --hub-accent: #0f7661;
+    --hub-accent-hover: #0c6150;
+    --hub-canvas-bg: #f3f6f8;
+    --hub-border: #dfe6ec;
+    --hub-badge-green-bg: #d4f4e4;
+    --hub-badge-green-text: #0f6b53;
+    --hub-pill-gray: #e9eef2;
+}
+
+.app-body {
+    background-color: var(--hub-canvas-bg);
+    color: #16242d;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app-sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background-color: var(--hub-sidebar-bg);
+}
+
+.brand-logo {
+    width: 32px;
+    height: 32px;
+    background-color: #168a6d;
+    color: #ffffff;
+    font-size: 1rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #c5d1d8;
+    padding: 0.625rem 0.9rem;
+    border-radius: 0.5rem;
+    font-size: 0.94rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-link.active {
+    background-color: var(--hub-accent);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.app-topbar {
+    background-color: #f7f9fa;
+    border-color: var(--hub-border) !important;
+}
+
+.hub-breadcrumb-link {
+    color: var(--hub-accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.hub-breadcrumb-link:hover {
+    text-decoration: underline;
+}
+
+.hub-card {
+    background-color: #ffffff;
+    border: 1px solid var(--hub-border);
+    border-radius: 0.75rem;
+}
+
+.hub-status-badge {
+    background-color: var(--hub-badge-green-bg);
+    color: var(--hub-badge-green-text);
+    font-weight: 500;
+    font-size: 0.82rem;
+    padding: 0.32rem 0.75rem;
+}
+
+.hub-tracker-pill {
+    background-color: var(--hub-pill-gray);
+    color: #1d2b35;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.45rem;
+    display: inline-block;
+}
+
+.hub-tabs-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background-color: #ffffff;
+    border: 1px solid var(--hub-border);
+    border-radius: 0.6rem;
+    padding: 0.2rem;
+    gap: 0.15rem;
+}
+
+.hub-tab-item {
+    padding: 0.45rem 1.35rem;
+    border-radius: 0.45rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #34444f;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.hub-tab-item:hover {
+    color: #16242d;
+    background-color: #f1f5f7;
+}
+
+.hub-tab-item.active {
+    background-color: var(--hub-accent);
+    color: #ffffff;
+}
+
+.btn-hub-primary {
+    background-color: var(--hub-accent);
+    border-color: var(--hub-accent);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-hub-primary:hover {
+    background-color: var(--hub-accent-hover);
+    border-color: var(--hub-accent-hover);
+    color: #ffffff;
+}
+
+.btn-hub-outline {
+    background-color: #ffffff;
+    border: 1px solid #8fa3ae;
+    color: #1d3540;
+    font-weight: 500;
+}
+
+.btn-hub-outline:hover {
+    background-color: #f3f7f9;
+    border-color: #5d7480;
+    color: #16242d;
+}
+
+.milestone-timeline {
+    position: relative;
+}
+
+.milestone-item {
+    position: relative;
+    padding-left: 2.35rem;
+    padding-bottom: 1.4rem;
+}
+
+.milestone-item:last-child {
+    padding-bottom: 0;
+}
+
+.milestone-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 26px;
+    bottom: 2px;
+    width: 2px;
+    background-color: var(--hub-accent);
+}
+
+.milestone-dot {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--hub-accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+}
+
+.milestone-dot.pending {
+    background-color: #cbd5e1;
+    color: #475569;
+}
+
+@media (min-width: 768px) {
+    .summary-col:not(:last-child) {
+        border-right: 1px solid var(--hub-border);
+    }
+}
