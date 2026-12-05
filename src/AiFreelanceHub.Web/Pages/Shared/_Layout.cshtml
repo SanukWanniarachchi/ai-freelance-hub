@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="lagoon">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,16 +8,31 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="border-bottom">
-        <nav class="container py-3" aria-label="Main navigation">
-            <a class="fw-semibold text-decoration-none text-body" asp-page="/Index">AI Freelance Hub</a>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="glass-bar">
+        <nav class="nav-inner" aria-label="Main navigation">
+            <a class="brand" asp-page="/Index" aria-label="AI Freelance Hub home">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>AI Freelance Hub</span>
+            </a>
+            <div class="nav-tools">
+                <details class="palette-menu">
+                    <summary><span class="palette-dot" aria-hidden="true"></span><span id="palette-label">Lagoon</span><span class="chevron" aria-hidden="true"></span></summary>
+                    <div class="palette-popover">
+                        <h2>Color palette</h2>
+                        <div class="palette-options" id="palette-options"></div>
+                    </div>
+                </details>
+                <span class="nav-avatar" aria-hidden="true">NS</span>
+            </div>
         </nav>
     </header>
-    <main class="container py-4" id="main-content">
+    <main class="site-main" id="main-content">
         @RenderBody()
     </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
