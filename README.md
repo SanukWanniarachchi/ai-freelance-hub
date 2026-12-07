@@ -11,6 +11,10 @@ The default workspace is the browser-local preview. The live UI is prepared for 
 - **GET** returns JSON with `freelancer` (`name`, `title`, `location`, `bio`) and `client` (`organization`, `location`, `about`). Use strings for profile fields and `null` for a profile the signed-in account cannot access. Include `skillCatalog` and `serviceCatalog` arrays of `{ id, name }` items with numeric IDs and optional `description` on services. Include the selected numeric IDs in the `skillIds` and `serviceIds` arrays.
 - **POST** accepts JSON `{ section, value }`. The section is `freelancer`, `client`, `skillIds`, or `serviceIds`, with the corresponding profile object or complete selection array as the value. Validate the `RequestVerificationToken` header and derive the editable profile from the authenticated account. Validate fields and catalog IDs on the server. Return `204 No Content` after saving and `401` or `403` for access failures.
 
+## Marketplace preview
+
+Run `dotnet run --project src/AiFreelanceHub.Web --launch-profile http` and open `/marketplace-preview` at the URL printed by the app. Hire talent, Find work, and Admin preview use sample data. Project drafts are stored in the browser. The preview route is available in Development.
+
 ## Projects database setup
 
 1. Install and seed the catalog module (`dbo.Clients`, `dbo.Services`, and `dbo.Skills`).

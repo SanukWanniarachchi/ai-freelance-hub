@@ -1,0 +1,146 @@
+@page "/marketplace-preview"
+@model MarketplacePreviewModel
+@{
+    ViewData["Title"] = "Marketplace preview";
+    ViewData["BodyClass"] = "marketplace-preview";
+    var listTitle = Model.IsWork ? "Open projects" : "Explore AI services";
+}
+
+<link rel="stylesheet" href="~/css/marketplace-preview.css" asp-append-version="true" />
+
+<div class="marketplace-bar">
+    <nav class="marketplace-modes" aria-label="Marketplace views">
+        <a asp-page="/MarketplacePreview" aria-current="@(Model.View == "hire" ? "page" : null)">Hire talent</a>
+        <a asp-page="/MarketplacePreview" asp-route-view="work" aria-current="@(Model.IsWork ? "page" : null)">Find work</a>
+    </nav>
+    <a class="marketplace-admin-link" asp-page="/MarketplacePreview" asp-route-view="admin"
+       aria-current="@(Model.IsAdmin ? "page" : null)">Admin preview</a>
+</div>
+
+@if (Model.IsAdmin)
+{
+    <section class="marketplace-heading" aria-labelledby="marketplace-title">
+        <p class="marketplace-kicker">Staff workspace · Sample data</p>
+        <h1 id="marketplace-title">Marketplace oversight</h1>
+        <p>Review client and freelancer accounts, manage the catalog, and track project and payment activity.</p>
+    </section>
+
+    <div class="marketplace-admin-tools">
+        <a href="#account-activity"><strong>Accounts</strong><span>Client and freelancer activity</span></a>
+        <a href="#catalog-activity"><strong>Catalog</strong><span>Skills and services used across the marketplace</span></a>
+        <a href="#project-activity"><strong>Reports</strong><span>Project status and confirmed payments</span></a>
+    </div>
+
+    <div class="marketplace-admin-sections">
+        <section id="account-activity" class="marketplace-panel">
+            <h2>Account activity</h2>
+            <dl><div><dt>Active clients</dt><dd>12</dd></div><div><dt>Active freelancers</dt><dd>24</dd></div></dl>
+        </section>
+        <section id="catalog-activity" class="marketplace-panel">
+            <h2>Catalog activity</h2>
+            <dl><div><dt>Services</dt><dd>8</dd></div><div><dt>Skills</dt><dd>16</dd></div></dl>
+        </section>
+        <section id="project-activity" class="marketplace-panel">
+            <h2>Project activity</h2>
+            <dl><div><dt>Open projects</dt><dd>12</dd></div><div><dt>Confirmed payments</dt><dd>LKR 128,000</dd></div></dl>
+        </section>
+    </div>
+}
+else
+{
+    <section class="marketplace-hero" aria-labelledby="marketplace-title">
+        <div class="marketplace-heading">
+            <p class="marketplace-kicker">@(Model.IsWork ? "For freelancers · Sample data" : "For clients · Sample data")</p>
+            <h1 id="marketplace-title">@(Model.IsWork ? "Find your next AI project" : "Find AI talent for your next project")</h1>
+            <p>@(Model.IsWork
+                ? "Browse client briefs and use your profile to show what you can deliver."
+                : "Explore what freelancers offer or write a brief that explains the work you need done.")</p>
+            <div class="marketplace-actions">
+                <a class="action" href="#marketplace-results">@(Model.IsWork ? "Browse projects" : "Browse services")</a>
+                @if (Model.IsWork)
+                {
+                    <a class="secondary-action" asp-page="/Index" asp-route-layout="sidebar">Edit profile &amp; services</a>
+                }
+                else
+                {
+                    <button class="secondary-action" id="open-project-draft" type="button">Draft a project</button>
+                }
+            </div>
+        </div>
+        <div class="marketplace-steps">
+            <h2>@(Model.IsWork ? "How to get hired" : "How hiring works")</h2>
+            @if (Model.IsWork)
+            {
+                <ol><li>Show your skills and services</li><li>Find a project that fits</li><li>Send a proposal for the work</li></ol>
+            }
+            else
+            {
+                <ol><li>Choose a service or post a brief</li><li>Compare proposals and select a freelancer</li><li>Track the work in your workspace</li></ol>
+            }
+        </div>
+    </section>
+
+    <section id="marketplace-results" aria-labelledby="marketplace-results-title">
+        <div class="marketplace-results-header">
+            <h2 id="marketplace-results-title">@listTitle</h2>
+            <form method="get" asp-page="/MarketplacePreview" asp-fragment="marketplace-results" class="marketplace-search">
+                <input type="hidden" name="view" value="@Model.View" />
+                <label class="visually-hidden" for="marketplace-search">Search @listTitle.ToLowerInvariant()</label>
+                <input id="marketplace-search" name="q" type="search" value="@Model.Query" maxlength="80"
+                       placeholder="@(Model.IsWork ? "Search projects by skill or title" : "Search services or freelancers")" />
+                <button class="action" type="submit">Search</button>
+            </form>
+        </div>
+        @if (Model.Results.Count == 0)
+        {
+            <div class="marketplace-panel">
+                <p>No matches for “@Model.Query”.</p>
+                <a asp-page="/MarketplacePreview" asp-route-view="@Model.View" asp-fragment="marketplace-results">Clear search</a>
+            </div>
+        }
+        else
+        {
+            <div class="marketplace-list">
+                @foreach (var item in Model.Results)
+                {
+                    <article class="marketplace-panel marketplace-listing">
+                        <p class="marketplace-category">@item.Category</p>
+                        <h3>@item.Title</h3>
+                        <p class="marketplace-owner">@item.Owner <span>·</span> @item.Meta</p>
+                        <p>@item.Summary</p>
+                        <details>
+                            <summary>@(Model.IsWork ? "Read project brief" : "View service details")</summary>
+                            <p>@item.Detail</p>
+                        </details>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}
+
+@if (Model.View == "hire")
+{
+    <dialog id="project-draft" class="marketplace-panel" aria-labelledby="project-draft-title">
+        <h2 id="project-draft-title">Draft a project</h2>
+        <p>Save a sample brief in this browser.</p>
+        <form id="project-draft-form" class="profile-form">
+            <label>Project title<input name="title" required maxlength="150" /></label>
+            <label>Budget (LKR)<input name="budget" type="number" required min="1" max="9999999999.99" step="0.01" /></label>
+            <label>What should the freelancer deliver?<textarea name="description" rows="4" required maxlength="2000"></textarea></label>
+            <div class="marketplace-actions">
+                <button class="action" type="submit">Save local draft</button>
+                <button class="secondary-action" id="close-project-draft" type="button">Close</button>
+            </div>
+        </form>
+        <p id="project-draft-error" role="status"></p>
+    </dialog>
+    <p id="marketplace-status" class="workspace-status" role="status"></p>
+}
+
+@section Scripts {
+    @if (Model.View == "hire")
+    {
+        <script src="~/js/marketplace-preview.js" asp-append-version="true"></script>
+    }
+}
