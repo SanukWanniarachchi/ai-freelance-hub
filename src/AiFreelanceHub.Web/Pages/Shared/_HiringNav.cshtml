@@ -1,0 +1,44 @@
+@* Small menu shown at the top of the project pages. The links depend on who is signed in. *@
+@using AiFreelanceHub.Web.Hiring
+@inject ICurrentUser CurrentUser
+@inject IWebHostEnvironment Env
+
+<nav class="d-flex flex-wrap align-items-center gap-2 mb-4 pb-3 border-bottom" aria-label="Projects and proposals">
+    <a class="btn btn-outline-secondary btn-sm" asp-page="/Projects/Index">Browse projects</a>
+
+    @if (CurrentUser.ClientId is not null)
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-page="/Projects/Create">Post a project</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-page="/Projects/Mine">My projects</a>
+    }
+
+    @if (CurrentUser.FreelancerId is not null)
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-page="/Proposals/Index">My proposals</a>
+    }
+
+    <span class="ms-auto small text-muted">
+        @if (CurrentUser.ClientId is not null)
+        {
+            <text>Signed in as client #@CurrentUser.ClientId</text>
+        }
+        else if (CurrentUser.FreelancerId is not null)
+        {
+            <text>Signed in as freelancer #@CurrentUser.FreelancerId</text>
+        }
+        else
+        {
+            <text>Not signed in</text>
+        }
+
+        @if (Env.IsDevelopment())
+        {
+            <span class="ms-2">Dev switch:
+                <a asp-page="/Dev/SwitchUser" asp-route-role="client" asp-route-id="1">client 1</a> ·
+                <a asp-page="/Dev/SwitchUser" asp-route-role="client" asp-route-id="2">client 2</a> ·
+                <a asp-page="/Dev/SwitchUser" asp-route-role="freelancer" asp-route-id="1">freelancer 1</a> ·
+                <a asp-page="/Dev/SwitchUser" asp-route-role="freelancer" asp-route-id="2">freelancer 2</a>
+            </span>
+        }
+    </span>
+</nav>

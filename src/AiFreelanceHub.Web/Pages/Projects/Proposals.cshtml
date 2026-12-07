@@ -1,0 +1,54 @@
+@page "{id:int}"
+@model AiFreelanceHub.Web.Pages.Projects.ProposalsModel
+@{
+    ViewData["Title"] = "Proposals";
+    var project = Model.Project!;
+    var canAccept = project.Status == "Open";
+}
+
+@* Proposals of one project with an Accept button for the client *@
+<partial name="_HiringNav" />
+<partial name="_HiringFlash" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@project.Title</h1>
+        <div class="text-muted">Budget LKR @project.Budget.ToString("N0") · <span class="badge text-bg-secondary">@project.Status</span></div>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="/Projects/Mine">Back to my projects</a>
+</div>
+
+<h2 class="h5">Proposals (@Model.Proposals.Count)</h2>
+<p class="text-muted">Compare proposals and choose the best fit for your project.</p>
+
+@if (Model.Proposals.Count == 0)
+{
+    <div class="alert alert-info">No proposals yet.</div>
+}
+else
+{
+    foreach (var pr in Model.Proposals)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <h3 class="h6 mb-1">@pr.FreelancerName</h3>
+                    <span class="badge @(pr.Status == "Accepted" ? "text-bg-success" : pr.Status == "Pending" ? "text-bg-secondary" : "text-bg-light border")">@pr.Status</span>
+                </div>
+                <div class="mb-2">
+                    <strong>LKR @pr.BidAmount.ToString("N0")</strong> · @pr.DeliveryDays day(s)
+                    <span class="text-muted small">· sent @pr.SubmittedAt.ToString("yyyy-MM-dd") (UTC)</span>
+                </div>
+                <p class="mb-3" style="white-space: pre-line">@pr.CoverLetter</p>
+
+                @if (canAccept && pr.Status == "Pending")
+                {
+                    <form method="post" asp-page-handler="Accept" asp-route-id="@project.ProjectId" asp-route-proposalId="@pr.ProposalId"
+                          onsubmit="return confirm('Accept this proposal? The other pending proposals will be rejected.');">
+                        <button class="btn btn-success btn-sm" type="submit">Accept proposal</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+}

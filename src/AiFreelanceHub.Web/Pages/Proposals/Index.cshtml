@@ -1,0 +1,50 @@
+@page
+@model AiFreelanceHub.Web.Pages.Proposals.IndexModel
+@{
+    ViewData["Title"] = "My proposals";
+}
+
+@* The freelancer's own proposals *@
+<partial name="_HiringNav" />
+<partial name="_HiringFlash" />
+
+<h1 class="h3 mb-3">My proposals</h1>
+
+@if (Model.Proposals.Count == 0)
+{
+    <div class="alert alert-info">
+        You have not sent any proposals yet. <a asp-page="/Projects/Index">Browse projects</a> to get started.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Project</th><th class="text-end">Bid (LKR)</th><th class="text-end">Days</th><th>Proposal</th><th>Project status</th><th>Sent (UTC)</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Proposals)
+                {
+                    <tr>
+                        <td><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.ProjectTitle</a></td>
+                        <td class="text-end">@p.BidAmount.ToString("N0")</td>
+                        <td class="text-end">@p.DeliveryDays</td>
+                        <td><span class="badge @(p.Status == "Accepted" ? "text-bg-success" : p.Status == "Pending" ? "text-bg-secondary" : "text-bg-light border")">@p.Status</span></td>
+                        <td>@p.ProjectStatus</td>
+                        <td>@p.SubmittedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-end">
+                            @if (p.Status == "Pending")
+                            {
+                                <form method="post" asp-page-handler="Withdraw" asp-route-proposalId="@p.ProposalId"
+                                      onsubmit="return confirm('Withdraw this proposal?');">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

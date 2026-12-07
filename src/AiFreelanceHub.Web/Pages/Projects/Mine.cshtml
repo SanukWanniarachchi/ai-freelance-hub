@@ -1,0 +1,41 @@
+@page
+@model AiFreelanceHub.Web.Pages.Projects.MineModel
+@{
+    ViewData["Title"] = "My projects";
+}
+
+@* The client's own projects *@
+<partial name="_HiringNav" />
+<partial name="_HiringFlash" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My projects</h1>
+    <a class="btn btn-primary" asp-page="/Projects/Create">Post a project</a>
+</div>
+
+@if (Model.Projects.Count == 0)
+{
+    <div class="alert alert-info">You have not posted a project yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Project</th><th>Status</th><th class="text-end">Budget (LKR)</th><th class="text-center">Proposals</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Projects)
+                {
+                    <tr>
+                        <td><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a></td>
+                        <td><span class="badge text-bg-secondary">@p.Status</span></td>
+                        <td class="text-end">@p.Budget.ToString("N0")</td>
+                        <td class="text-center">@p.ProposalCount (@p.PendingCount pending)</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">Proposals</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
