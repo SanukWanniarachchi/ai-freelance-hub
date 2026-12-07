@@ -1,7 +1,12 @@
 @page
 @model IndexModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     ViewData["Title"] = "Profile workspace";
+    var sidebarPreview = string.Equals(Request.Query["layout"], "sidebar", StringComparison.OrdinalIgnoreCase);
+    ViewData["BodyClass"] = sidebarPreview ? "sidebar-preview" : null;
+    var workspaceEndpoint = Configuration["ProfileWorkspace:Endpoint"];
+    var liveWorkspace = !string.IsNullOrWhiteSpace(workspaceEndpoint);
 }
 
 <section class="workspace-hero" aria-labelledby="page-title">
@@ -16,18 +21,32 @@
     </div>
 </section>
 
-<div class="workspace">
+<div class="workspace" id="profile-workspace" data-endpoint="@workspaceEndpoint">
+    @if (liveWorkspace)
+    {
+        @Html.AntiForgeryToken()
+    }
     <div class="workspace-top">
-        <div class="workspace-tabs" role="tablist" aria-label="Profile workspace">
+        @if (sidebarPreview)
+        {
+            <a class="brand workspace-brand" asp-page="/Index" asp-route-layout="sidebar" aria-label="AI Freelance Hub home">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>AI Freelance Hub</span>
+            </a>
+        }
+        <div class="workspace-tabs" role="tablist" aria-label="Profile workspace" hidden="@liveWorkspace">
             <button id="tab-profile" type="button" role="tab" aria-selected="true" aria-controls="panel-profile" data-tab="profile">Profile</button>
             <button id="tab-skills" type="button" role="tab" aria-selected="false" aria-controls="panel-skills" tabindex="-1" data-tab="skills">Skills</button>
             <button id="tab-services" type="button" role="tab" aria-selected="false" aria-controls="panel-services" tabindex="-1" data-tab="services">Services</button>
             <button id="tab-client" type="button" role="tab" aria-selected="false" aria-controls="panel-client" tabindex="-1" data-tab="client">Client profile</button>
         </div>
-        <span class="preview-note"><span></span> Local preview</span>
+        @if (!liveWorkspace)
+        {
+            <span class="preview-note"><span></span> Local preview</span>
+        }
     </div>
 
-    <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0">
+    <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" hidden="@liveWorkspace">
         <div class="panel-grid">
             <article class="surface editor">
                 <div class="section-heading">
@@ -94,8 +113,9 @@
     </section>
 
     <p class="workspace-status" id="workspace-status" role="status"></p>
+    <button class="secondary-action" id="workspace-retry" type="button" hidden>Retry loading</button>
 </div>
 
 @section Scripts {
-    <script src="~/js/workspace.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/workspace.js" asp-append-version="true"></script>
 }

@@ -4,6 +4,13 @@ AI Freelance Hub is a platform that connects clients who need help with AI proje
 
 Once a freelancer is selected, both sides can track the project, view payment records, and leave a review when the work is complete.
 
+## Profile workspace
+
+The default workspace is the browser-local preview. The live UI is prepared for a shared backend endpoint, pending the team's sign-in and profile/catalog integration. Set `ProfileWorkspace:Endpoint` (or `ProfileWorkspace__Endpoint` as an environment variable) to a same-origin endpoint after the backend implements this interface.
+
+- **GET** returns JSON with `freelancer` (`name`, `title`, `location`, `bio`) and `client` (`organization`, `location`, `about`). Use strings for profile fields and `null` for a profile the signed-in account cannot access. Include `skillCatalog` and `serviceCatalog` arrays of `{ id, name }` items with numeric IDs and optional `description` on services. Include the selected numeric IDs in the `skillIds` and `serviceIds` arrays.
+- **POST** accepts JSON `{ section, value }`. The section is `freelancer`, `client`, `skillIds`, or `serviceIds`, with the corresponding profile object or complete selection array as the value. Validate the `RequestVerificationToken` header and derive the editable profile from the authenticated account. Validate fields and catalog IDs on the server. Return `204 No Content` after saving and `401` or `403` for access failures.
+
 ## Projects database setup
 
 1. Install and seed the catalog module (`dbo.Clients`, `dbo.Services`, and `dbo.Skills`).
