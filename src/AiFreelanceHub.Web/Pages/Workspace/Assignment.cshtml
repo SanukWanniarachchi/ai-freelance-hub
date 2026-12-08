@@ -1,0 +1,192 @@
+@page "/workspace/assignment"
+@model AiFreelanceHub.Web.Pages.Workspace.AssignmentModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = Model.Project.Title;
+    ViewData["UserRole"] = "Client";
+    ViewData["ActiveNav"] = "MyProjects";
+
+    var tabs = new[] { "Overview", "Proposals", "Assignment", "Payments", "Reviews" };
+}
+
+@section Breadcrumb {
+    <nav aria-label="breadcrumb" class="small">
+        <a asp-page="/Workspace/Assignment" class="hub-breadcrumb-link">My projects</a>
+        <span class="mx-2 text-secondary">&gt;</span>
+        <span class="text-dark fw-medium">@Model.Project.Title</span>
+    </nav>
+}
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@Model.StatusMessage
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Page Heading -->
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <h1 class="h3 fw-bold mb-0">@Model.Project.Title</h1>
+    <span class="badge rounded-pill hub-status-badge">@Model.Project.Status</span>
+</div>
+
+<!-- Project Metadata Summary Card -->
+<div class="hub-card p-3 mb-4">
+    <div class="row g-3">
+        <div class="col-6 col-md-3 summary-col">
+            <div class="d-flex align-items-center gap-2 px-md-2">
+                <i class="bi bi-building text-secondary fs-5"></i>
+                <div>
+                    <div class="small text-secondary">Client</div>
+                    <div class="fw-medium small">@Model.Project.ClientName</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 summary-col">
+            <div class="d-flex align-items-center gap-2 px-md-2">
+                <i class="bi bi-person text-secondary fs-5"></i>
+                <div>
+                    <div class="small text-secondary">Freelancer</div>
+                    <div class="fw-medium small">@Model.Project.FreelancerName</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 summary-col">
+            <div class="d-flex align-items-center gap-2 px-md-2">
+                <i class="bi bi-database text-secondary fs-5"></i>
+                <div>
+                    <div class="small text-secondary">Budget</div>
+                    <div class="fw-medium small">@Model.Project.BudgetFormatted</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 summary-col">
+            <div class="d-flex align-items-center gap-2 px-md-2">
+                <i class="bi bi-calendar-event text-secondary fs-5"></i>
+                <div>
+                    <div class="small text-secondary">Deadline</div>
+                    <div class="fw-medium small">@Model.Project.Deadline</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Project Sub-navigation Tabs -->
+<div class="mb-4">
+    <div class="hub-tabs-bar">
+        @foreach (var tab in tabs)
+        {
+            var isActive = string.Equals(Model.ActiveTab, tab, StringComparison.OrdinalIgnoreCase);
+            <a asp-page="/Workspace/Assignment"
+               asp-route-tab="@tab"
+               class="hub-tab-item @(isActive ? "active" : "")">
+                @tab
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Workspace Section -->
+<h2 class="h5 fw-bold mb-3">Workspace</h2>
+
+<div class="row g-4 mb-4">
+    <!-- Left Card: Assignment Progress -->
+    <div class="col-lg-6">
+        <div class="hub-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="h6 fw-bold mb-1">Assignment Progress</h3>
+                <p class="text-secondary small mb-4">Timeline of deliverables &amp; milestones</p>
+
+                <div class="milestone-timeline mb-4">
+                    @foreach (var milestone in Model.Project.Milestones)
+                    {
+                        <div class="milestone-item">
+                            <span class="milestone-dot @(milestone.IsCompleted ? "" : "pending")">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            <div class="small text-secondary">@milestone.Label</div>
+                            <div class="fw-semibold">@milestone.Title</div>
+
+                            @if (!string.IsNullOrEmpty(milestone.AttachmentName))
+                            {
+                                <div class="mt-2">
+                                    <a href="@milestone.AttachmentUrl" class="text-decoration-none text-dark small d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-file-earmark text-secondary"></i>
+                                        <span>@milestone.AttachmentName</span>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-2">
+                <form method="post" asp-page-handler="ApproveSubmission">
+                    <button type="submit" class="btn btn-hub-primary px-3 py-2 small">
+                        Approve Submission
+                    </button>
+                </form>
+                <form method="post" asp-page-handler="RequestRevision">
+                    <button type="submit" class="btn btn-hub-outline px-3 py-2 small">
+                        Request Revision
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Card: Payment Entry & Status -->
+    <div class="col-lg-6">
+        <div class="hub-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h3 class="h6 fw-bold mb-2">Payment Entry &amp; Status</h3>
+                <div class="small text-secondary mb-2">Status Tracker</div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="hub-tracker-pill">@Model.Project.EscrowStatusPrimary</span>
+                    <span class="small text-secondary">or</span>
+                    <span class="hub-tracker-pill">@Model.Project.EscrowStatusSecondary</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                    <span class="small">Total milestone fee</span>
+                    <span class="fw-bold">@Model.Project.BudgetFormatted</span>
+                </div>
+
+                <div class="small text-secondary mb-2">Clear transaction log indicating:</div>
+                <ul class="list-unstyled small mb-4 d-flex flex-column gap-1">
+                    @foreach (var log in Model.Project.TransactionLog)
+                    {
+                        <li class="d-flex align-items-center gap-2">
+                            <span>@log.Text</span>
+                            @if (log.IsDone)
+                            {
+                                <i class="bi bi-check2 text-success fw-bold"></i>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <form method="post" asp-page-handler="ReleasePayment">
+                <button type="submit" class="btn btn-hub-primary w-100 py-2 small">
+                    Release Milestone Payment
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Card: Two-Way Review / Dispute Quick Links -->
+<div class="hub-card p-3 px-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <span class="fw-bold">Two-Way Review / Dispute Quick Links</span>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="#" class="btn btn-hub-outline btn-sm px-3 py-2">Submit Feedback/Review</a>
+            <a href="#" class="btn btn-hub-outline btn-sm px-3 py-2">Report issue / Dispute</a>
+        </div>
+    </div>
+</div>
