@@ -1,3 +1,4 @@
+@inject IWebHostEnvironment HostEnvironment
 <!DOCTYPE html>
 <html lang="en" data-theme="lagoon">
 <head>
@@ -23,11 +24,29 @@
                         <div class="palette-options" id="palette-options"></div>
                     </div>
                 </details>
-                <span class="nav-avatar" aria-hidden="true">NS</span>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-page="/Account/Logout" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Account/Login">Sign in</a>
+                }
             </div>
         </nav>
     </header>
     <main class="site-main" id="main-content">
+        @if (HostEnvironment.IsDevelopment())
+        {
+            <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="UI previews">
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/MarketplacePreview">Marketplace</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/Index" asp-route-layout="sidebar">Profiles</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/TeamDashboardPreview">Team dashboard</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-page="/Workspace/Assignment">Assignment workspace</a>
+            </nav>
+        }
         @RenderBody()
     </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

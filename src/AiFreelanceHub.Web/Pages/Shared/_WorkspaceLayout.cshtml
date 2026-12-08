@@ -1,3 +1,4 @@
+@inject IWebHostEnvironment HostEnvironment
 @{
     var userRole = ViewData["UserRole"]?.ToString() ?? "Client";
     var activeNav = ViewData["ActiveNav"]?.ToString() ?? "MyProjects";
@@ -87,6 +88,12 @@
 
         <!-- Main Workspace -->
         <div class="flex-grow-1 d-flex flex-column min-w-0">
+            @if (HostEnvironment.IsDevelopment())
+            {
+                <div class="px-4 py-2 border-bottom">
+                    Assignment workspace preview · Sample data · <a asp-page="/MarketplacePreview">Back to marketplace</a>
+                </div>
+            }
             <header class="app-topbar border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-3">
                     <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
