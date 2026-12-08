@@ -1,0 +1,84 @@
+@page "{id:int}"
+@model AiFreelanceHub.Web.Pages.Projects.DetailsModel
+@{
+    ViewData["Title"] = Model.Project?.Title ?? "Project";
+    var p = Model.Project!;
+}
+
+@* Project details and the proposal form for freelancers *@
+<partial name="_HiringNav" />
+<partial name="_HiringFlash" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@p.Title</h1>
+        <div class="text-muted">@p.ClientName · @p.ServiceName · <span class="badge text-bg-secondary">@p.Status</span></div>
+    </div>
+    <div class="h4 text-success mb-0">LKR @p.Budget.ToString("N0")</div>
+</div>
+
+<div class="mb-3">
+    @foreach (var skill in p.Skills)
+    {
+        <span class="badge text-bg-light border me-1">@skill</span>
+    }
+</div>
+
+<h2 class="h5">Project overview</h2>
+<p style="white-space: pre-line">@p.Description</p>
+
+@if (!string.IsNullOrWhiteSpace(p.Requirements))
+{
+    <h2 class="h5">Requirements</h2>
+    <p style="white-space: pre-line">@p.Requirements</p>
+}
+
+<hr />
+
+@if (Model.IsOwner)
+{
+    <a class="btn btn-primary" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">View proposals</a>
+}
+else if (Model.MyProposal is { } mine)
+{
+    <div class="alert alert-info">
+        <strong>You already sent a proposal</strong> (status: @mine.Status).
+        Bid LKR @mine.BidAmount.ToString("N0") · @mine.DeliveryDays day(s).
+    </div>
+}
+else if (Model.CanSubmit)
+{
+    <h2 class="h5">Submit a proposal</h2>
+    <form method="post" asp-page-handler="Submit" asp-route-id="@p.ProjectId" style="max-width: 640px">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label class="form-label" asp-for="Input.BidAmount"></label>
+            <input class="form-control" asp-for="Input.BidAmount" type="number" step="0.01" min="0.01" />
+            <span class="text-danger" asp-validation-for="Input.BidAmount"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="Input.DeliveryDays"></label>
+            <input class="form-control" asp-for="Input.DeliveryDays" type="number" min="1" max="365" />
+            <span class="text-danger" asp-validation-for="Input.DeliveryDays"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="Input.CoverLetter"></label>
+            <textarea class="form-control" asp-for="Input.CoverLetter" rows="5" maxlength="2000"></textarea>
+            <span class="text-danger" asp-validation-for="Input.CoverLetter"></span>
+        </div>
+        <button class="btn btn-success" type="submit">Submit proposal</button>
+    </form>
+}
+else if (p.Status != "Open")
+{
+    <div class="alert alert-secondary">This project is no longer open for proposals.</div>
+}
+else
+{
+    <div class="alert alert-secondary">Sign in as a freelancer to submit a proposal.</div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

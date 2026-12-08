@@ -1,0 +1,80 @@
+@page
+@model AiFreelanceHub.Web.Pages.Projects.IndexModel
+@{
+    ViewData["Title"] = "Browse projects";
+}
+
+@* Browse page: search form and the list of Open projects *@
+<partial name="_HiringNav" />
+<partial name="_HiringFlash" />
+
+<h1 class="h3 mb-3">Browse projects</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-12 col-lg-4">
+        <label class="form-label" asp-for="Search">Search</label>
+        <input class="form-control" asp-for="Search" placeholder="Search projects" />
+    </div>
+    <div class="col-6 col-lg-2">
+        <label class="form-label" asp-for="ServiceId">Service</label>
+        <select class="form-select" asp-for="ServiceId">
+            <option value="">All services</option>
+            @foreach (var s in Model.Services)
+            {
+                <option value="@s.Id" selected="@(Model.ServiceId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-lg-2">
+        <label class="form-label" asp-for="SkillId">Skill</label>
+        <select class="form-select" asp-for="SkillId">
+            <option value="">All skills</option>
+            @foreach (var s in Model.Skills)
+            {
+                <option value="@s.Id" selected="@(Model.SkillId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-lg-2">
+        <label class="form-label" asp-for="MaxBudget">Max budget (LKR)</label>
+        <input class="form-control" asp-for="MaxBudget" type="number" min="0" step="1000" />
+    </div>
+    <div class="col-6 col-lg-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" asp-page="/Projects/Index">Clear</a>
+    </div>
+</form>
+
+@if (Model.Projects.Count == 0)
+{
+    <div class="alert alert-info">No open projects match your filters.</div>
+}
+else
+{
+    <p class="text-muted">@Model.Projects.Count open project(s)</p>
+    <div class="row g-3">
+        @foreach (var p in Model.Projects)
+        {
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between gap-2">
+                            <h2 class="h5 card-title mb-1">
+                                <a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a>
+                            </h2>
+                            <strong class="text-success text-nowrap">LKR @p.Budget.ToString("N0")</strong>
+                        </div>
+                        <div class="text-muted small mb-2">@p.ClientName · @p.ServiceName</div>
+                        @if (p.SkillNames.Length > 0)
+                        {
+                            <div class="small">Skills: @p.SkillNames</div>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent small text-muted">
+                        Posted @p.CreatedAt.ToString("yyyy-MM-dd") (UTC)
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
