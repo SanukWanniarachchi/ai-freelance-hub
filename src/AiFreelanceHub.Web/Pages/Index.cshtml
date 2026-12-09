@@ -1,12 +1,20 @@
 @page
 @{
     ViewData["Title"] = "Find the right fit for AI work";
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 <div class="hub-landing">
     <section class="hub-hero" aria-labelledby="welcome-title">
         <div class="hub-hero-copy">
             <h1 id="welcome-title">Find the right fit<br /> <span class="hub-hero-gradient">for AI work.</span></h1>
-            <p>Hire a specialist for your next project, or find work that matches what you do best.</p>
+            <p>One account to hire AI specialists or offer your own services — switch between buying and selling anytime.</p>
+            @if (!signedIn)
+            {
+                <div class="hub-hero-actions">
+                    <a class="hub-hero-cta" asp-page="/Account/Register">Create free account <span aria-hidden="true">→</span></a>
+                    <a class="hub-hero-cta-ghost" asp-page="/Account/Login">Sign in</a>
+                </div>
+            }
         </div>
         <div class="hub-hero-art" aria-hidden="true">
             <div class="hub-hero-pattern">
@@ -19,19 +27,19 @@
         </div>
     </section>
     <nav class="hub-choices" aria-label="Choose a marketplace portal">
-        <a class="hub-choice hub-choice-hire" asp-page="@(User.IsInRole("Client") ? "/Projects/Mine" : "/Account/Login")" asp-route-areaHint="client">
-            <div><h2>Hire Talent</h2><p>Post a brief and find an AI specialist to build it.</p></div>
+        <a class="hub-choice hub-choice-hire" asp-page="@(User.IsInRole("Client") ? "/Projects/Mine" : signedIn ? "/Account/ActivateProfile" : "/Account/Register")" asp-route-role="@(!signedIn ? "Client" : null)" asp-route-mode="@(signedIn && !User.IsInRole("Client") ? "Client" : null)">
+            <div><h2>Hire Talent</h2><p>Post an AI project brief, compare proposals, and manage payments in one workspace.</p></div>
             <div class="hub-card-art hub-card-people" aria-hidden="true"><b></b><b></b></div>
-            <span>Open client portal <i aria-hidden="true">↗</i></span>
+            <span>@(User.IsInRole("Client") ? "Open buyer workspace" : "Start hiring") <i aria-hidden="true">↗</i></span>
         </a>
         <a class="hub-choice hub-choice-work" asp-page="/Projects/Index">
-            <div><h2>Find Work</h2><p>Explore AI projects and send a proposal for work you can deliver.</p></div>
+            <div><h2>Find Work</h2><p>Explore open AI projects by skill or service and submit proposals for work you can deliver.</p></div>
             <div class="hub-card-art hub-card-brief" aria-hidden="true"><b></b><b></b></div>
             <span>Browse open projects <i aria-hidden="true">→</i></span>
         </a>
     </nav>
     <div class="hub-staff">
-        <div><strong>Staff access</strong><p>Manage accounts, the catalog, and reports.</p></div>
+        <div><strong>Staff &amp; Management access</strong><p>Manage accounts, the AI skills catalog, disputes, payments, and executive reports.</p></div>
         <a asp-page="@(User.IsInRole("Admin") ? "/Admin/Index" : User.IsInRole("Manager") ? "/Management/Index" : "/Account/Login")" asp-route-areaHint="staff">Staff portal <span aria-hidden="true">→</span></a>
     </div>
 </div>

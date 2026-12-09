@@ -40,6 +40,17 @@ BEGIN
             THROW 53032, N'Freelancer not found.', 1;
         END;
 
+        -- error 53034: an account holding both buyer and seller profiles cannot bid on its own project
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.Projects AS p
+            JOIN dbo.Clients AS c ON c.ClientId = p.ClientId
+            JOIN dbo.Freelancers AS f ON f.FreelancerId = @FreelancerId
+            WHERE p.ProjectId = @ProjectId AND c.AccountId = f.AccountId)
+        BEGIN
+            THROW 53034, N'You cannot submit a proposal for your own project.', 1;
+        END;
+
         -- error 53033: no second proposal from the same freelancer
         IF EXISTS (SELECT 1 FROM dbo.Proposals
                    WHERE ProjectId = @ProjectId AND FreelancerId = @FreelancerId)

@@ -1,5 +1,15 @@
+@using System.Security.Claims
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var isClient = User.IsInRole("Client");
+    var isFreelancer = User.IsInRole("Freelancer");
+    var isMarketplace = isClient || isFreelancer;
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = User.IsInRole("Manager");
+    var activeMode = User.FindFirstValue("ActiveMode") ?? (isClient ? "Client" : isFreelancer ? "Freelancer" : "");
+    var username = User.FindFirstValue("Username") ?? User.Identity?.Name?.Split('@')[0] ?? "";
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string? NavCurrent(string page) => string.Equals(currentPage, page, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }
 <!doctype html>
 <html lang="en" data-theme="terracotta" data-bs-theme="dark">
@@ -18,15 +28,44 @@
     <header class="hub-header">
         <a class="hub-brand" asp-page="/Index"><span aria-hidden="true"></span>Skill Circuit</a>
         <div class="hub-header-tools">
+            @if (signedIn && isMarketplace)
+            {
+                <div class="hub-mode-switch" role="group" aria-label="Switch marketplace mode">
+                    <form method="post" asp-page="/Account/SwitchMode">
+                        <input type="hidden" name="mode" value="Client" />
+                        <button type="submit" class="hub-mode-btn @(activeMode == "Client" ? "is-active" : "")"
+                                title="@(isClient ? "Switch to Hiring (Buyer) mode" : "Activate Buyer profile to post projects")">
+                            Hiring @if (!isClient) { <span class="hub-mode-plus">+</span> }
+                        </button>
+                    </form>
+                    <form method="post" asp-page="/Account/SwitchMode">
+                        <input type="hidden" name="mode" value="Freelancer" />
+                        <button type="submit" class="hub-mode-btn @(activeMode == "Freelancer" ? "is-active" : "")"
+                                title="@(isFreelancer ? "Switch to Working (Seller) mode" : "Activate Seller profile to offer services")">
+                            Working @if (!isFreelancer) { <span class="hub-mode-plus">+</span> }
+                        </button>
+                    </form>
+                </div>
+            }
             @if (signedIn)
             {
-                <form method="post" asp-page="/Account/Logout" class="m-0"><button type="submit">Sign out</button></form>
+                <span class="hub-user-pill">
+                    @@@username
+                    @if (isAdmin) { <small>Admin</small> }
+                    else if (isManager) { <small>Manager</small> }
+                </span>
+                <form method="post" asp-page="/Account/Logout" class="m-0">
+                    <button type="submit" class="hub-btn btn-sm">Sign out</button>
+                </form>
             }
             else
             {
                 <a class="hub-top-link" asp-page="/Account/Login">Sign in</a>
+                <a class="hub-top-link is-primary" asp-page="/Account/Register">Create account</a>
             }
-            <button id="hub-appearance" type="button" aria-label="Dark mode" aria-pressed="true" title="Switch to light mode"><span class="hub-mode-glyph" aria-hidden="true"></span></button>
+            <button id="hub-appearance" type="button" aria-label="Dark mode" aria-pressed="true" title="Switch to light mode">
+                <span class="hub-mode-glyph" aria-hidden="true"></span>
+            </button>
         </div>
     </header>
     <main class="design-main" id="main-content">
@@ -34,25 +73,50 @@
         @if (signedIn)
         {
             <nav class="hub-live-nav" aria-label="Workspace">
-                @if (User.IsInRole("Client"))
+                @if (isMarketplace && activeMode == "Client")
                 {
-                    <a asp-page="/Projects/Mine">My projects</a><a asp-page="/Projects/Create">Post a project</a><a asp-page="/Talent/Index">Hire talent</a>
+                    <span class="hub-nav-label">Hiring · Buyer</span>
+                    <a asp-page="/Projects/Mine" aria-current="@NavCurrent("/Projects/Mine")">My projects</a>
+                    <a asp-page="/Projects/Create" aria-current="@NavCurrent("/Projects/Create")">Post a project</a>
+                    <a asp-page="/Talent/Index" aria-current="@NavCurrent("/Talent/Index")">Hire talent</a>
+                    <a asp-page="/Workspace/Assignment" aria-current="@NavCurrent("/Workspace/Assignment")">Assignments</a>
+                    <a asp-page="/Profile/Index" asp-route-mode="Client" aria-current="@NavCurrent("/Profile/Index")">Buyer profile</a>
+                    @if (!isFreelancer)
+                    {
+                        <div class="hub-nav-promo">
+                            <strong>Want to offer AI services?</strong>
+                            Activate seller mode on this same account — no second login needed.
+                            <a asp-page="/Account/ActivateProfile" asp-route-mode="Freelancer">Become a seller</a>
+                        </div>
+                    }
                 }
-                @if (User.IsInRole("Freelancer"))
+                else if (isMarketplace)
                 {
-                    <a asp-page="/Projects/Index">Find work</a><a asp-page="/Proposals/Index">My proposals</a>
+                    <span class="hub-nav-label">Working · Seller</span>
+                    <a asp-page="/Projects/Index" aria-current="@NavCurrent("/Projects/Index")">Find work</a>
+                    <a asp-page="/Proposals/Index" aria-current="@NavCurrent("/Proposals/Index")">My proposals</a>
+                    <a asp-page="/Workspace/Assignment" aria-current="@NavCurrent("/Workspace/Assignment")">Assignments</a>
+                    <a asp-page="/Profile/Index" asp-route-mode="Freelancer" aria-current="@NavCurrent("/Profile/Index")">Seller profile</a>
+                    @if (!isClient)
+                    {
+                        <div class="hub-nav-promo">
+                            <strong>Need to hire AI talent?</strong>
+                            Activate buyer mode on this same account to post projects.
+                            <a asp-page="/Account/ActivateProfile" asp-route-mode="Client">Start hiring</a>
+                        </div>
+                    }
                 }
-                @if (User.IsInRole("Client") || User.IsInRole("Freelancer"))
+                @if (isAdmin)
                 {
-                    <a asp-page="/Workspace/Assignment">Assignments</a><a asp-page="/Profile/Index">My profile</a>
+                    <span class="hub-nav-label">Staff console</span>
+                    <a asp-page="/Admin/Index" aria-current="@NavCurrent("/Admin/Index")">Staff overview</a>
+                    <a asp-page="/Admin/Catalog" aria-current="@NavCurrent("/Admin/Catalog")">AI catalog</a>
+                    <a asp-page="/Admin/Disputes" aria-current="@NavCurrent("/Admin/Disputes")">Disputes</a>
                 }
-                @if (User.IsInRole("Admin"))
+                @if (isManager)
                 {
-                    <a asp-page="/Admin/Index">Staff overview</a><a asp-page="/Admin/Catalog">Catalog</a><a asp-page="/Admin/Disputes">Disputes</a>
-                }
-                @if (User.IsInRole("Manager"))
-                {
-                    <a asp-page="/Management/Index">Reports</a>
+                    <span class="hub-nav-label">Management</span>
+                    <a asp-page="/Management/Index" aria-current="@NavCurrent("/Management/Index")">Reports</a>
                 }
             </nav>
         }

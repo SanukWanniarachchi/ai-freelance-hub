@@ -3,24 +3,114 @@
 @{
     ViewData["Title"] = "Create an account";
 }
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <h1>Create an account</h1>
-        <form method="post" class="d-grid gap-2">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            <label asp-for="Input.Role">I want to</label>
-            <select asp-for="Input.Role"><option value="Client">Hire talent</option><option value="Freelancer">Find work</option></select>
-            <label asp-for="Input.Name">Company or full name</label>
-            <input asp-for="Input.Name" required maxlength="150" />
-            <label asp-for="Input.Email">Email</label>
-            <input asp-for="Input.Email" autocomplete="username" type="email" required maxlength="256" />
-            <label asp-for="Input.Password">Password (at least 12 characters)</label>
-            <input asp-for="Input.Password" autocomplete="new-password" type="password" minlength="12" maxlength="128" required />
-            <label asp-for="Input.Country">Country (clients)</label>
-            <input asp-for="Input.Country" maxlength="60" />
-            <label asp-for="Input.HourlyRate">Hourly rate in LKR (freelancers)</label>
-            <input asp-for="Input.HourlyRate" type="number" min="0.01" step="0.01" />
-            <div><button type="submit" class="design-primary">Create account</button> <a asp-page="/Account/Login">Sign in</a></div>
+
+<div class="hub-auth-wrap">
+    <div class="hub-auth-card">
+        <span class="hub-eyebrow">One account · Buy &amp; Sell</span>
+        <h1>Create your account</h1>
+        <p class="hub-auth-sub">Pick a username once — you can switch between hiring talent and offering AI services anytime.</p>
+
+        <form method="post" class="d-grid gap-3" id="register-form">
+            <div asp-validation-summary="All" class="alert alert-danger mb-0" role="alert"></div>
+
+            <div>
+                <label class="form-label d-block">How do you want to start?</label>
+                <div class="hub-role-cards">
+                    <label class="hub-role-card">
+                        <input type="radio" name="Input.Role" value="Both" checked="@(Model.Input.Role == "Both")" />
+                        <strong>Both</strong>
+                        <small>Hire talent &amp; offer services</small>
+                    </label>
+                    <label class="hub-role-card">
+                        <input type="radio" name="Input.Role" value="Client" checked="@(Model.Input.Role == "Client")" />
+                        <strong>Buyer</strong>
+                        <small>Post projects &amp; hire</small>
+                    </label>
+                    <label class="hub-role-card">
+                        <input type="radio" name="Input.Role" value="Freelancer" checked="@(Model.Input.Role == "Freelancer")" />
+                        <strong>Seller</strong>
+                        <small>Bid &amp; deliver AI work</small>
+                    </label>
+                </div>
+            </div>
+
+            <div class="hub-field-group">
+                <div>
+                    <label asp-for="Input.Username" class="form-label">Username</label>
+                    <input asp-for="Input.Username" class="form-control" autocomplete="username" placeholder="e.g. sanuk.ai" required maxlength="32" />
+                    <div class="hub-hint">3–32 chars (letters, numbers, . _ -)</div>
+                </div>
+                <div>
+                    <label asp-for="Input.Name" class="form-label">Full name</label>
+                    <input asp-for="Input.Name" class="form-control" placeholder="Your full name" required maxlength="150" />
+                </div>
+            </div>
+
+            <div class="hub-field-group">
+                <div>
+                    <label asp-for="Input.Email" class="form-label">Email</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="email" type="email" placeholder="you@example.com" required maxlength="256" />
+                </div>
+                <div>
+                    <label asp-for="Input.Password" class="form-label">Password</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" type="password" placeholder="12+ characters" minlength="12" maxlength="128" required />
+                </div>
+            </div>
+
+            <div id="buyer-fields" class="hub-panel">
+                <div class="hub-panel-head"><h3>Buyer details</h3></div>
+                <div class="hub-panel-body hub-field-group">
+                    <div>
+                        <label asp-for="Input.CompanyName" class="form-label">Company (optional)</label>
+                        <input asp-for="Input.CompanyName" class="form-control" placeholder="Defaults to your full name" maxlength="150" />
+                    </div>
+                    <div>
+                        <label asp-for="Input.Country" class="form-label">Country</label>
+                        <input asp-for="Input.Country" class="form-control" placeholder="e.g. Sri Lanka" maxlength="60" />
+                    </div>
+                </div>
+            </div>
+
+            <div id="seller-fields" class="hub-panel">
+                <div class="hub-panel-head"><h3>Seller details</h3></div>
+                <div class="hub-panel-body">
+                    <label asp-for="Input.HourlyRate" class="form-label">Hourly rate (LKR)</label>
+                    <input asp-for="Input.HourlyRate" class="form-control" type="number" min="0.01" step="0.01" placeholder="e.g. 4500" />
+                    <div class="hub-hint">You can add your bio, AI skills, and offered services right after signing in.</div>
+                </div>
+            </div>
+
+            <button type="submit" class="hub-btn-primary w-100 mt-1">Create account</button>
         </form>
+
+        <div class="hub-auth-foot">
+            <span>Already have an account?</span>
+            <a asp-page="/Account/Login">Sign in →</a>
+        </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const radios = document.querySelectorAll('input[name="Input.Role"]');
+            const buyerBox = document.getElementById('buyer-fields');
+            const sellerBox = document.getElementById('seller-fields');
+            const countryInput = document.getElementById('Input_Country');
+            const rateInput = document.getElementById('Input_HourlyRate');
+
+            function sync() {
+                const selected = document.querySelector('input[name="Input.Role"]:checked')?.value || 'Both';
+                const showBuyer = selected === 'Client' || selected === 'Both';
+                const showSeller = selected === 'Freelancer' || selected === 'Both';
+                buyerBox.hidden = !showBuyer;
+                sellerBox.hidden = !showSeller;
+                if (countryInput) countryInput.required = showBuyer;
+                if (rateInput) rateInput.required = showSeller;
+            }
+            radios.forEach(r => r.addEventListener('change', sync));
+            sync();
+        })();
+    </script>
+}

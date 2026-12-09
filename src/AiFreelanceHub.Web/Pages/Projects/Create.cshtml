@@ -4,68 +4,78 @@
     ViewData["Title"] = "Post a project";
 }
 
-@* Form where a client posts a project *@
 <partial name="_HiringFlash" />
 
-<h1 class="h3 mb-3">Post a project</h1>
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Buyer workspace</span>
+        <h1>Post an AI project</h1>
+        <p>Describe what you need built, set your LKR budget, and pick the required skills.</p>
+    </div>
+    <a class="hub-btn" asp-page="/Projects/Mine">← Back to my projects</a>
+</div>
 
-<form method="post" style="max-width: 720px">
-    <div asp-validation-summary="All" class="text-danger"></div>
+<form method="post" class="d-grid gap-3" style="max-width: 48rem">
+    <div asp-validation-summary="All" class="alert alert-danger mb-0" role="alert"></div>
 
-    <div class="mb-3">
-        <label class="form-label" asp-for="Input.Title"></label>
-        <input class="form-control" asp-for="Input.Title" maxlength="150" />
-        <span class="text-danger" asp-validation-for="Input.Title"></span>
+    <div>
+        <label class="form-label" asp-for="Input.Title">Project title</label>
+        <input class="form-control" asp-for="Input.Title" maxlength="150" placeholder="e.g. Customer support chatbot for Sinhala & English FAQs" />
+        <span class="text-danger small" asp-validation-for="Input.Title"></span>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label" asp-for="Input.ServiceId"></label>
-        <select class="form-select" asp-for="Input.ServiceId">
-            <option value="">Select a service</option>
-            @foreach (var s in Model.Services)
-            {
-                <option value="@s.Id" selected="@(Model.Input.ServiceId == s.Id)">@s.Name</option>
-            }
-        </select>
-        <span class="text-danger" asp-validation-for="Input.ServiceId"></span>
+    <div class="hub-field-group">
+        <div>
+            <label class="form-label" asp-for="Input.ServiceId">AI service category</label>
+            <select class="form-select" asp-for="Input.ServiceId">
+                <option value="">Select a service</option>
+                @foreach (var s in Model.Services)
+                {
+                    <option value="@s.Id" selected="@(Model.Input.ServiceId == s.Id)">@s.Name</option>
+                }
+            </select>
+            <span class="text-danger small" asp-validation-for="Input.ServiceId"></span>
+        </div>
+
+        <div>
+            <label class="form-label" asp-for="Input.Budget">Budget (LKR)</label>
+            <input class="form-control" asp-for="Input.Budget" type="number" step="0.01" min="0.01" placeholder="e.g. 55000" />
+            <span class="text-danger small" asp-validation-for="Input.Budget"></span>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label" asp-for="Input.Description"></label>
-        <textarea class="form-control" asp-for="Input.Description" rows="4" maxlength="2000"></textarea>
-        <span class="text-danger" asp-validation-for="Input.Description"></span>
+    <div>
+        <label class="form-label" asp-for="Input.Description">Project overview</label>
+        <textarea class="form-control" asp-for="Input.Description" rows="4" maxlength="2000" placeholder="Explain the problem, inputs, and expected outcome"></textarea>
+        <span class="text-danger small" asp-validation-for="Input.Description"></span>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label" asp-for="Input.Requirements">Requirements (optional)</label>
-        <textarea class="form-control" asp-for="Input.Requirements" rows="3" maxlength="2000"></textarea>
-        <span class="text-danger" asp-validation-for="Input.Requirements"></span>
+    <div>
+        <label class="form-label" asp-for="Input.Requirements">Deliverables &amp; requirements (optional)</label>
+        <textarea class="form-control" asp-for="Input.Requirements" rows="3" maxlength="2000" placeholder="Model accuracy targets, handover format, documentation, etc."></textarea>
+        <span class="text-danger small" asp-validation-for="Input.Requirements"></span>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label" asp-for="Input.Budget"></label>
-        <input class="form-control" asp-for="Input.Budget" type="number" step="0.01" min="0.01" />
-        <span class="text-danger" asp-validation-for="Input.Budget"></span>
-    </div>
-
-    <fieldset class="mb-3">
-        <legend class="form-label fs-6">Required skills</legend>
-        <div class="d-flex flex-wrap gap-3">
+    <fieldset>
+        <legend class="form-label fs-6 mb-2">Required AI skills</legend>
+        <div class="hub-check-grid">
             @foreach (var skill in Model.Skills)
             {
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="skill-@skill.Id"
+                <label class="hub-check-pill" for="skill-@skill.Id">
+                    <input type="checkbox" id="skill-@skill.Id"
                            name="Input.SkillIds" value="@skill.Id"
                            checked="@Model.Input.SkillIds.Contains(skill.Id)" />
-                    <label class="form-check-label" for="skill-@skill.Id">@skill.Name</label>
-                </div>
+                    <span>@skill.Name</span>
+                </label>
             }
         </div>
-        <span class="text-danger" asp-validation-for="Input.SkillIds"></span>
+        <span class="text-danger small d-block mt-1" asp-validation-for="Input.SkillIds"></span>
     </fieldset>
 
-    <button class="btn btn-primary" type="submit">Post project</button>
-    <a class="btn btn-outline-secondary" asp-page="/Projects/Mine">Cancel</a>
+    <div class="d-flex flex-wrap gap-2 pt-2">
+        <button class="hub-btn-primary" type="submit">Post project</button>
+        <a class="hub-btn" asp-page="/Projects/Mine">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

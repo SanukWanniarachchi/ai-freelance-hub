@@ -107,9 +107,30 @@ public sealed class AuthenticationTests
     }
 
     [TestMethod]
-    public void LoginInputRequiresValidEmailAndPassword()
+    public async Task DualBuyerAndSellerAccountReceivesBothRoleAndProfileClaims()
     {
-        var input = new LoginModel.InputModel { Email = "not-an-email", Password = "" };
+        var account = SampleAccount("Client") with { ClientId = 17, FreelancerId = 29, Username = "dualuser" };
+        var auth = new FakeAuthenticationService();
+        var model = CreateLoginModel(new FakeAccountRepository(account), auth);
+        model.Input = new LoginModel.InputModel { Email = "dualuser", Password = _testPassword };
+
+        var result = await model.OnPostAsync();
+
+        Assert.IsInstanceOfType<RedirectToPageResult>(result);
+        Assert.IsNotNull(auth.SignedInPrincipal);
+        var principal = auth.SignedInPrincipal;
+        Assert.IsTrue(principal.IsInRole("Client"));
+        Assert.IsTrue(principal.IsInRole("Freelancer"));
+        Assert.AreEqual("17", principal.FindFirstValue("ClientId"));
+        Assert.AreEqual("29", principal.FindFirstValue("FreelancerId"));
+        Assert.AreEqual("dualuser", principal.FindFirstValue("Username"));
+        Assert.AreEqual("Client", principal.FindFirstValue("ActiveMode"));
+    }
+
+    [TestMethod]
+    public void LoginInputRequiresUsernameOrEmailAndPassword()
+    {
+        var input = new LoginModel.InputModel { Email = "ab", Password = "" };
         var results = new List<ValidationResult>();
         var valid = Validator.TryValidateObject(input, new ValidationContext(input), results, validateAllProperties: true);
 

@@ -1,45 +1,67 @@
 @page
 @model AiFreelanceHub.Web.Pages.Admin.CatalogModel
 @{
-    ViewData["Title"] = "Catalog";
+    ViewData["Title"] = "AI catalog";
 }
-<h1>AI skills and services</h1>
-@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
-<h2>Skills</h2>
-<ul class="design-records mb-4">
-    @foreach (var skill in Model.Skills)
-    {
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Staff console</span>
+        <h1>AI skills &amp; services catalog</h1>
+        <p>Keep the shared skills and service categories up to date for projects and freelancer profiles.</p>
+    </div>
+    <a class="hub-btn" asp-page="/Admin/Index">← Staff overview</a>
+</div>
+
+@if (Model.Message is { } message)
+{
+    <p class="alert alert-info" role="status">@message</p>
+}
+
+<section class="hub-panel mb-4">
+    <div class="hub-panel-head">
+        <h2>Skills (@Model.Skills.Count)</h2>
+    </div>
+    <ul class="design-records">
+        @foreach (var skill in Model.Skills)
+        {
+            <li>
+                <form method="post" asp-page-handler="Save" asp-route-kind="skill" asp-route-id="@skill.Id" class="hub-catalog-form">
+                    <input class="form-control" aria-label="Skill name" name="name" value="@skill.Name" maxlength="100" required />
+                    <button type="submit" class="hub-btn btn-sm">Save</button>
+                </form>
+            </li>
+        }
         <li>
-            <form method="post" asp-page-handler="Save" asp-route-kind="skill" asp-route-id="@skill.Id" class="d-flex flex-wrap gap-2">
-                <input aria-label="Skill name" name="name" value="@skill.Name" maxlength="100" required />
-                <button type="submit">Save skill</button>
+            <form method="post" asp-page-handler="Save" asp-route-kind="skill" class="hub-catalog-form">
+                <input class="form-control" aria-label="New skill name" name="name" placeholder="Add a new AI skill..." maxlength="100" required />
+                <button type="submit" class="hub-btn-primary btn-sm">+ Add skill</button>
             </form>
         </li>
-    }
-    <li>
-        <form method="post" asp-page-handler="Save" asp-route-kind="skill" class="d-flex flex-wrap gap-2">
-            <input aria-label="New skill name" name="name" maxlength="100" required />
-            <button type="submit" class="design-primary">Add skill</button>
-        </form>
-    </li>
-</ul>
-<h2>Services</h2>
-<ul class="design-records">
-    @foreach (var service in Model.Services)
-    {
+    </ul>
+</section>
+
+<section class="hub-panel">
+    <div class="hub-panel-head">
+        <h2>Services (@Model.Services.Count)</h2>
+    </div>
+    <ul class="design-records">
+        @foreach (var service in Model.Services)
+        {
+            <li>
+                <form method="post" asp-page-handler="Save" asp-route-kind="service" asp-route-id="@service.Id" class="hub-catalog-form hub-catalog-form-service">
+                    <input class="form-control" aria-label="Service name" name="name" value="@service.Name" maxlength="100" required />
+                    <input class="form-control" aria-label="Service description" name="description" value="@service.Description" maxlength="500" required />
+                    <button type="submit" class="hub-btn btn-sm">Save</button>
+                </form>
+            </li>
+        }
         <li>
-            <form method="post" asp-page-handler="Save" asp-route-kind="service" asp-route-id="@service.Id" class="d-flex flex-wrap gap-2">
-                <input aria-label="Service name" name="name" value="@service.Name" maxlength="100" required />
-                <input aria-label="Service description" name="description" value="@service.Description" maxlength="500" required />
-                <button type="submit">Save service</button>
+            <form method="post" asp-page-handler="Save" asp-route-kind="service" class="hub-catalog-form hub-catalog-form-service">
+                <input class="form-control" aria-label="New service name" name="name" placeholder="New service name..." maxlength="100" required />
+                <input class="form-control" aria-label="New service description" name="description" placeholder="Short description..." maxlength="500" required />
+                <button type="submit" class="hub-btn-primary btn-sm">+ Add service</button>
             </form>
         </li>
-    }
-    <li>
-        <form method="post" asp-page-handler="Save" asp-route-kind="service" class="d-flex flex-wrap gap-2">
-            <input aria-label="New service name" name="name" maxlength="100" required />
-            <input aria-label="New service description" name="description" maxlength="500" required />
-            <button type="submit" class="design-primary">Add service</button>
-        </form>
-    </li>
-</ul>
+    </ul>
+</section>

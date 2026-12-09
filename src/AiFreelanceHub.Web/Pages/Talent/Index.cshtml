@@ -3,19 +3,59 @@
 @{
     ViewData["Title"] = "Hire talent";
 }
-<h1>Hire talent</h1>
-<form method="get" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
-    <label for="talent-search">Search by name, skill, or service</label>
-    <input id="talent-search" type="search" name="search" maxlength="100" value="@ViewContext.HttpContext.Request.Query["search"]" />
-    <button type="submit" class="design-primary">Search</button>
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Buyer workspace</span>
+        <h1>Hire AI talent</h1>
+        <p>Search verified specialists by name, AI skill, or service category.</p>
+    </div>
+    <a class="hub-btn-primary" asp-page="/Projects/Create">+ Post a project</a>
+</div>
+
+<form method="get" class="hub-filter-bar" style="grid-template-columns: minmax(14rem, 1fr) auto;">
+    <div>
+        <label for="talent-search" class="form-label">Search by name, skill, or service</label>
+        <input id="talent-search" class="form-control" type="search" name="search" maxlength="100"
+               placeholder="e.g. Python, OCR, Chatbots, Computer Vision"
+               value="@ViewContext.HttpContext.Request.Query["search"]" />
+    </div>
+    <div class="hub-filter-actions">
+        <button type="submit" class="hub-btn-primary">Search</button>
+        <a class="hub-btn" asp-page="/Talent/Index">Clear</a>
+    </div>
 </form>
-@if (Model.Freelancers.Count == 0) { <p>No matching freelancers.</p> }
-<ul class="design-records">
-    @foreach (var freelancer in Model.Freelancers)
-    {
-        <li>
-            <div><strong>@freelancer.Name</strong><small>@freelancer.Skills · @freelancer.Services</small></div>
-            <span>LKR @freelancer.Rate.ToString("N2")/hr · @(freelancer.Rating is decimal rating ? rating.ToString("N2") + "/5" : "No rating yet")</span>
-        </li>
-    }
-</ul>
+
+@if (Model.Freelancers.Count == 0)
+{
+    <div class="alert alert-info">No active freelancers match your search.</div>
+}
+else
+{
+    <div class="hub-project-grid">
+        @foreach (var freelancer in Model.Freelancers)
+        {
+            <article class="hub-project-card">
+                <div>
+                    <div class="hub-project-top">
+                        <h2 class="hub-project-title">@freelancer.Name</h2>
+                        <span class="hub-price">LKR @freelancer.Rate.ToString("N0")/hr</span>
+                    </div>
+                    <div class="hub-project-meta">@freelancer.Services</div>
+                    <div class="hub-chips mt-3">
+                        @foreach (var skill in freelancer.Skills.Split(", ", StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="hub-chip">@skill</span>
+                        }
+                    </div>
+                </div>
+                <div class="hub-project-foot">
+                    <span>Rating</span>
+                    <span class="hub-badge @(freelancer.Rating is decimal ? "hub-badge-success" : "hub-badge-muted") hub-num">
+                        @(freelancer.Rating is decimal rating ? $"{rating:N2} / 5" : "No rating yet")
+                    </span>
+                </div>
+            </article>
+        }
+    </div>
+}

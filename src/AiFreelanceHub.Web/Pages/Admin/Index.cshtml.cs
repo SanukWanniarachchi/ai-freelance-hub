@@ -16,9 +16,18 @@ public class IndexModel(LiveDatabase db) : PageModel
     public async Task OnGetAsync(CancellationToken ct)
     {
         Accounts = await db.ReadAsync("""
-            SELECT AccountId, Email, Role, AccountStatus FROM dbo.Accounts
-            WHERE Role IN (N'Client', N'Freelancer') ORDER BY Email
-            """, r => new AccountRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct);
+            SELECT a.AccountId, COALESCE(a.Username, a.Email), a.Email,
+                   CASE
+                       WHEN c.ClientId IS NOT NULL AND f.FreelancerId IS NOT NULL THEN N'Buyer & Seller'
+                       WHEN c.ClientId IS NOT NULL THEN N'Buyer (Client)'
+                       ELSE N'Seller (Freelancer)'
+                   END,
+                   a.AccountStatus
+            FROM dbo.Accounts AS a
+            LEFT JOIN dbo.Clients AS c ON c.AccountId = a.AccountId
+            LEFT JOIN dbo.Freelancers AS f ON f.AccountId = a.AccountId
+            WHERE a.Role IN (N'Client', N'Freelancer') ORDER BY a.Email
+            """, r => new AccountRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4)), ct);
         Projects = await db.ReadAsync("""
             SELECT p.Title, p.Status, COUNT(q.ProposalId)
             FROM dbo.Projects AS p LEFT JOIN dbo.Proposals AS q ON q.ProjectId = p.ProjectId
@@ -62,7 +71,7 @@ public class IndexModel(LiveDatabase db) : PageModel
         return RedirectToPage();
     }
 
-    public record AccountRow(int Id, string Email, string Role, string Status);
+    public record AccountRow(int Id, string Username, string Email, string Role, string Status);
     public record ProjectRow(string Title, string Status, int Proposals);
     public record PaymentRow(int Id, string Project, decimal Amount, string Status);
 }

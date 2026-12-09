@@ -27,28 +27,29 @@ internal static class IntegrationAccounts
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync();
         await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.Serializable);
-        (string Email, string Role, bool ExistingProfile)[] accounts =
+        (string Username, string Email, string Role, bool ExistingProfile)[] accounts =
         [
-            ("client01@example.com", "Client", true),
-            ("client02@example.com", "Client", true),
-            ("freelancer01@example.com", "Freelancer", true),
-            ("freelancer02@example.com", "Freelancer", true),
-            ("admin01@example.test", "Admin", false),
-            ("manager01@example.test", "Manager", false)
+            ("client01", "client01@example.com", "Client", true),
+            ("client02", "client02@example.com", "Client", true),
+            ("freelancer01", "freelancer01@example.com", "Freelancer", true),
+            ("freelancer02", "freelancer02@example.com", "Freelancer", true),
+            ("admin01", "admin01@example.test", "Admin", false),
+            ("manager01", "manager01@example.test", "Manager", false)
         ];
 
         foreach (var account in accounts)
         {
             var sql = account.ExistingProfile ? """
-                UPDATE dbo.Accounts SET PasswordHash = @hash
+                UPDATE dbo.Accounts SET PasswordHash = @hash, Username = COALESCE(Username, @username)
                 WHERE Email = @email AND Role = @role;
                 """ : """
                 IF EXISTS (SELECT 1 FROM dbo.Accounts WHERE Email = @email AND Role = @role)
-                    UPDATE dbo.Accounts SET PasswordHash = @hash WHERE Email = @email AND Role = @role;
+                    UPDATE dbo.Accounts SET PasswordHash = @hash, Username = COALESCE(Username, @username) WHERE Email = @email AND Role = @role;
                 ELSE
-                    INSERT dbo.Accounts (Email, PasswordHash, Role) VALUES (@email, @hash, @role);
+                    INSERT dbo.Accounts (Username, Email, PasswordHash, Role) VALUES (@username, @email, @hash, @role);
                 """;
             await using var command = new SqlCommand(sql, connection, transaction);
+            command.Parameters.Add("@username", SqlDbType.NVarChar, 50).Value = account.Username;
             command.Parameters.Add("@email", SqlDbType.NVarChar, 256).Value = account.Email;
             command.Parameters.Add("@role", SqlDbType.NVarChar, 20).Value = account.Role;
             command.Parameters.Add("@hash", SqlDbType.NVarChar, 512).Value = hasher.HashPassword(new object(), password);

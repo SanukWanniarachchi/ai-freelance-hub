@@ -12,6 +12,8 @@ builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Workspace", "MarketplaceMember");
     options.Conventions.AuthorizeFolder("/Profile", "MarketplaceMember");
+    options.Conventions.AuthorizePage("/Account/SwitchMode", "MarketplaceMember");
+    options.Conventions.AuthorizePage("/Account/ActivateProfile", "MarketplaceMember");
     options.Conventions.AuthorizeFolder("/Talent", "ClientOnly");
     options.Conventions.AuthorizePage("/Projects/Create", "ClientOnly");
     options.Conventions.AuthorizePage("/Projects/Mine", "ClientOnly");
@@ -34,7 +36,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "AiFreelanceHub.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.Events.OnValidatePrincipal = async context =>
@@ -44,10 +48,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             var accounts = context.HttpContext.RequestServices.GetRequiredService<IAccountRepository>();
             var account = email is null ? null : await accounts.FindByEmailAsync(email, context.HttpContext.RequestAborted);
             if (account is null || principal is null || account.AccountStatus != "Active" ||
-                !principal.IsInRole(account.Role) ||
-                principal.FindFirst("ClientId")?.Value != account.ClientId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ||
-                principal.FindFirst("FreelancerId")?.Value != account.FreelancerId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ||
-                principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value != account.AccountId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                !AccountPrincipalFactory.MatchesPrincipal(principal, account))
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync();
@@ -71,9 +72,8 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
-
-app.UseHttpsRedirection();
 
 app.UseRouting();
 

@@ -1,20 +1,26 @@
 @page
 @model AiFreelanceHub.Web.Pages.Projects.IndexModel
 @{
-    ViewData["Title"] = "Browse projects";
+    ViewData["Title"] = "Find work";
 }
 
-@* Browse page: search form and the list of Open projects *@
 <partial name="_HiringFlash" />
 
-<h1 class="h3 mb-3">Browse projects</h1>
-
-<form method="get" class="row g-2 align-items-end mb-4">
-    <div class="col-12 col-lg-4">
-        <label class="form-label" asp-for="Search">Search</label>
-        <input class="form-control" asp-for="Search" placeholder="Search projects" />
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Open marketplace</span>
+        <h1>Find AI work</h1>
+        <p>Filter open briefs by AI service, required skill, or budget and send a tailored proposal.</p>
     </div>
-    <div class="col-6 col-lg-2">
+    <span class="hub-badge">@Model.Projects.Count open project@(Model.Projects.Count == 1 ? "" : "s")</span>
+</div>
+
+<form method="get" class="hub-filter-bar">
+    <div class="hub-filter-search">
+        <label class="form-label" asp-for="Search">Search</label>
+        <input class="form-control" asp-for="Search" placeholder="Keywords, title, or description" />
+    </div>
+    <div>
         <label class="form-label" asp-for="ServiceId">Service</label>
         <select class="form-select" asp-for="ServiceId">
             <option value="">All services</option>
@@ -24,7 +30,7 @@
             }
         </select>
     </div>
-    <div class="col-6 col-lg-2">
+    <div>
         <label class="form-label" asp-for="SkillId">Skill</label>
         <select class="form-select" asp-for="SkillId">
             <option value="">All skills</option>
@@ -34,46 +40,49 @@
             }
         </select>
     </div>
-    <div class="col-6 col-lg-2">
+    <div>
         <label class="form-label" asp-for="MaxBudget">Max budget (LKR)</label>
-        <input class="form-control" asp-for="MaxBudget" type="number" min="0" step="1000" />
+        <input class="form-control" asp-for="MaxBudget" type="number" min="0" step="1000" placeholder="Any" />
     </div>
-    <div class="col-6 col-lg-2 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Filter</button>
-        <a class="btn btn-outline-secondary" asp-page="/Projects/Index">Clear</a>
+    <div class="hub-filter-actions">
+        <button class="hub-btn-primary" type="submit">Filter</button>
+        <a class="hub-btn" asp-page="/Projects/Index">Clear</a>
     </div>
 </form>
 
 @if (Model.Projects.Count == 0)
 {
-    <div class="alert alert-info">No open projects match your filters.</div>
+    <div class="alert alert-info">No open projects match your filters. Try clearing one of the filters above.</div>
 }
 else
 {
-    <p class="text-muted">@Model.Projects.Count open project(s)</p>
-    <div class="row g-3">
+    <div class="hub-project-grid">
         @foreach (var p in Model.Projects)
         {
-            <div class="col-12 col-md-6">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between gap-2">
-                            <h2 class="h5 card-title mb-1">
-                                <a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a>
-                            </h2>
-                            <strong class="text-success text-nowrap">LKR @p.Budget.ToString("N0")</strong>
+            <article class="hub-project-card">
+                <div>
+                    <div class="hub-project-top">
+                        <h2 class="hub-project-title">
+                            <a asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a>
+                        </h2>
+                        <span class="hub-price">LKR @p.Budget.ToString("N0")</span>
+                    </div>
+                    <div class="hub-project-meta">@p.ClientName · @p.ServiceName</div>
+                    @if (p.SkillNames.Length > 0)
+                    {
+                        <div class="hub-chips mt-3">
+                            @foreach (var skill in p.SkillNames.Split(", ", StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                <span class="hub-chip">@skill</span>
+                            }
                         </div>
-                        <div class="text-muted small mb-2">@p.ClientName · @p.ServiceName</div>
-                        @if (p.SkillNames.Length > 0)
-                        {
-                            <div class="small">Skills: @p.SkillNames</div>
-                        }
-                    </div>
-                    <div class="card-footer bg-transparent small text-muted">
-                        Posted @p.CreatedAt.ToString("yyyy-MM-dd") (UTC)
-                    </div>
+                    }
                 </div>
-            </div>
+                <div class="hub-project-foot">
+                    <span>Posted @p.CreatedAt.ToString("yyyy-MM-dd") (UTC)</span>
+                    <a asp-page="/Projects/Details" asp-route-id="@p.ProjectId">View brief →</a>
+                </div>
+            </article>
         }
     </div>
 }

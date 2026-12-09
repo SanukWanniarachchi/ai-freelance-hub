@@ -1,0 +1,52 @@
+@page
+@model AiFreelanceHub.Web.Pages.Account.ActivateProfileModel
+@{
+    var isBuyer = Model.TargetMode == "Client";
+    ViewData["Title"] = isBuyer ? "Activate Buyer mode" : "Become a Seller";
+}
+
+<div class="hub-auth-wrap">
+    <div class="hub-auth-card">
+        <span class="hub-eyebrow">Same account · New workspace</span>
+        <h1>@(isBuyer ? "Start hiring on Skill Circuit" : "Become an AI Seller")</h1>
+        <p class="hub-auth-sub">
+            @(isBuyer
+                ? "Add a buyer profile to your account so you can post AI projects, hire specialists, and track assignments."
+                : "Add a seller profile to your account so you can bid on open AI projects and showcase your skills.")
+        </p>
+
+        <form method="post" class="d-grid gap-3">
+            <input type="hidden" asp-for="TargetMode" />
+            <div asp-validation-summary="All" class="alert alert-danger mb-0" role="alert"></div>
+
+            <div>
+                <label asp-for="DisplayName" class="form-label">@(isBuyer ? "Company or buyer name" : "Full name")</label>
+                <input asp-for="DisplayName" class="form-control" required maxlength="150" />
+            </div>
+
+            @if (isBuyer)
+            {
+                <div>
+                    <label asp-for="Country" class="form-label">Country</label>
+                    <input asp-for="Country" class="form-control" placeholder="e.g. Sri Lanka" required maxlength="60" />
+                </div>
+            }
+            else
+            {
+                <div>
+                    <label asp-for="HourlyRate" class="form-label">Hourly rate (LKR)</label>
+                    <input asp-for="HourlyRate" class="form-control" type="number" min="0.01" step="0.01" placeholder="e.g. 4500" required />
+                </div>
+                <div>
+                    <label asp-for="Bio" class="form-label">Short bio (optional)</label>
+                    <textarea asp-for="Bio" class="form-control" maxlength="500" placeholder="Describe your AI specialties and experience"></textarea>
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-1">
+                <button type="submit" class="hub-btn-primary">@(isBuyer ? "Activate Buyer mode" : "Activate Seller mode")</button>
+                <a class="hub-btn" asp-page="@(isBuyer ? "/Projects/Index" : "/Projects/Mine")">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

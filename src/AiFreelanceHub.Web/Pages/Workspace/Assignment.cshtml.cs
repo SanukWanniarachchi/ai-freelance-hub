@@ -10,7 +10,7 @@ namespace AiFreelanceHub.Web.Pages.Workspace;
 
 public class AssignmentModel(LiveDatabase db, ICurrentUser user) : PageModel
 {
-    public bool IsClient => user.ClientId is not null;
+    public bool IsClient => Selected?.IsClientSide ?? (user.ClientId is not null);
     public List<AssignmentRow> Assignments { get; private set; } = [];
     public List<PaymentRow> Payments { get; private set; } = [];
     public List<ReviewRow> Reviews { get; private set; } = [];
@@ -30,8 +30,8 @@ public class AssignmentModel(LiveDatabase db, ICurrentUser user) : PageModel
     public async Task<IActionResult> OnGetAsync(int? id, CancellationToken ct)
     {
         Assignments = await db.ReadAsync(
-            $"SELECT a.AssignmentId, p.Title, p.Status, a.AgreedAmount, dbo.fn_GetOutstandingBalance(a.AssignmentId) {FromAssignment} WHERE {Ownership} ORDER BY a.AssignedAt DESC",
-            r => new AssignmentRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetDecimal(3), r.GetDecimal(4)), ct, OwnerParameters());
+            $"SELECT a.AssignmentId, p.Title, p.Status, a.AgreedAmount, dbo.fn_GetOutstandingBalance(a.AssignmentId), CAST(CASE WHEN p.ClientId = @client THEN 1 ELSE 0 END AS bit) {FromAssignment} WHERE {Ownership} ORDER BY a.AssignedAt DESC",
+            r => new AssignmentRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetDecimal(3), r.GetDecimal(4), r.GetBoolean(5)), ct, OwnerParameters());
         Selected = id.HasValue ? Assignments.Find(a => a.Id == id.Value) : Assignments.FirstOrDefault();
         if (id.HasValue && Selected is null) return NotFound();
         if (Selected is not { } current) return Page();
@@ -88,15 +88,16 @@ public class AssignmentModel(LiveDatabase db, ICurrentUser user) : PageModel
             Message = "Enter a rating from 1 to 5 and a comment up to 1,000 characters.";
             return RedirectToPage(new { id });
         }
-        var direction = IsClient ? "ClientToFreelancer" : "FreelancerToClient";
         try
         {
             var changed = await db.WriteAsync($"""
                 INSERT dbo.Reviews (AssignmentId, ReviewDirection, Rating, Comment)
-                SELECT a.AssignmentId, @direction, @rating, @comment
+                SELECT a.AssignmentId,
+                       CASE WHEN p.ClientId = @client THEN N'ClientToFreelancer' ELSE N'FreelancerToClient' END,
+                       @rating, @comment
                 {FromAssignment}
                 WHERE a.AssignmentId = @id AND {Ownership} AND p.Status = N'Completed';
-                """, ct, [Id("@id", id), .. OwnerParameters(), Text("@direction", 30, direction), Id("@rating", rating), Text("@comment", 1000, comment)]);
+                """, ct, [Id("@id", id), .. OwnerParameters(), Id("@rating", rating), Text("@comment", 1000, comment)]);
             Message = changed == 0 ? "Only participants in a completed assignment can leave a review." : "Review submitted.";
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627)
@@ -137,7 +138,7 @@ public class AssignmentModel(LiveDatabase db, ICurrentUser user) : PageModel
     }
 
     public record DisputeRow(string Reason, string Status, string? Resolution);
-    public record AssignmentRow(int Id, string Title, string Status, decimal Agreed, decimal Outstanding);
+    public record AssignmentRow(int Id, string Title, string Status, decimal Agreed, decimal Outstanding, bool IsClientSide);
     public record PaymentRow(decimal Amount, string Status, DateTime PaidAt);
     public record ReviewRow(string Direction, byte Rating, string? Comment);
 }

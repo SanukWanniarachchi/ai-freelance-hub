@@ -3,79 +3,114 @@
 @{
     ViewData["Title"] = Model.Project?.Title ?? "Project";
     var p = Model.Project!;
+    var statusClass = p.Status switch
+    {
+        "Open" or "Completed" => "hub-badge-success",
+        "In Progress" => "hub-badge-warn",
+        _ => "hub-badge-muted"
+    };
 }
 
-@* Project details and the proposal form for freelancers *@
 <partial name="_HiringFlash" />
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+<div class="hub-page-head">
     <div>
-        <h1 class="h3 mb-1">@p.Title</h1>
-        <div class="text-muted">@p.ClientName · @p.ServiceName · <span class="badge text-bg-secondary">@p.Status</span></div>
+        <span class="hub-eyebrow">@p.ServiceName</span>
+        <h1>@p.Title</h1>
+        <p>@p.ClientName · Posted @p.CreatedAt.ToString("yyyy-MM-dd") (UTC)</p>
     </div>
-    <div class="h4 text-success mb-0">LKR @p.Budget.ToString("N0")</div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="hub-badge @statusClass">@p.Status</span>
+        <span class="hub-price">LKR @p.Budget.ToString("N0")</span>
+    </div>
 </div>
 
-<div class="mb-3">
-    @foreach (var skill in p.Skills)
-    {
-        <span class="badge text-bg-light border me-1">@skill</span>
-    }
-</div>
-
-<h2 class="h5">Project overview</h2>
-<p style="white-space: pre-line">@p.Description</p>
-
-@if (!string.IsNullOrWhiteSpace(p.Requirements))
+@if (p.Skills.Count > 0)
 {
-    <h2 class="h5">Requirements</h2>
-    <p style="white-space: pre-line">@p.Requirements</p>
+    <div class="hub-chips mb-4">
+        @foreach (var skill in p.Skills)
+        {
+            <span class="hub-chip">@skill</span>
+        }
+    </div>
 }
 
-<hr />
+<div class="hub-panel mb-4">
+    <div class="hub-panel-head"><h2>Project overview</h2></div>
+    <div class="hub-panel-body">
+        <p style="white-space: pre-line; line-height: 1.6;">@p.Description</p>
+        @if (!string.IsNullOrWhiteSpace(p.Requirements))
+        {
+            <hr class="my-3" />
+            <h3 class="h6 mb-2">Requirements &amp; deliverables</h3>
+            <p style="white-space: pre-line; line-height: 1.6;" class="text-muted">@p.Requirements</p>
+        }
+    </div>
+</div>
 
 @if (Model.IsOwner)
 {
-    <a class="btn btn-primary" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">View proposals</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="hub-btn-primary" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">Review proposals</a>
+        <a class="hub-btn" asp-page="/Projects/Mine">← Back to my projects</a>
+    </div>
 }
 else if (Model.MyProposal is { } mine)
 {
     <div class="alert alert-info">
-        <strong>You already sent a proposal</strong> (status: @mine.Status).
-        Bid LKR @mine.BidAmount.ToString("N0") · @mine.DeliveryDays day(s).
+        <strong>You already submitted a proposal</strong> — Status: <span class="hub-badge ms-1">@mine.Status</span>
+        <div class="mt-1 small">Bid LKR @mine.BidAmount.ToString("N0") · @mine.DeliveryDays day(s)</div>
     </div>
 }
 else if (Model.CanSubmit)
 {
-    <h2 class="h5">Submit a proposal</h2>
-    <form method="post" asp-page-handler="Submit" asp-route-id="@p.ProjectId" style="max-width: 640px">
-        <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="hub-panel" style="max-width: 44rem">
+        <div class="hub-panel-head"><h2>Submit a proposal</h2></div>
+        <div class="hub-panel-body">
+            <form method="post" asp-page-handler="Submit" asp-route-id="@p.ProjectId" class="d-grid gap-3">
+                <div asp-validation-summary="All" class="alert alert-danger mb-0" role="alert"></div>
 
-        <div class="mb-3">
-            <label class="form-label" asp-for="Input.BidAmount"></label>
-            <input class="form-control" asp-for="Input.BidAmount" type="number" step="0.01" min="0.01" />
-            <span class="text-danger" asp-validation-for="Input.BidAmount"></span>
+                <div class="hub-field-group">
+                    <div>
+                        <label class="form-label" asp-for="Input.BidAmount">Bid amount (LKR)</label>
+                        <input class="form-control" asp-for="Input.BidAmount" type="number" step="0.01" min="0.01" placeholder="e.g. @p.Budget.ToString("0")" />
+                        <span class="text-danger small" asp-validation-for="Input.BidAmount"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Input.DeliveryDays">Delivery time (days)</label>
+                        <input class="form-control" asp-for="Input.DeliveryDays" type="number" min="1" max="365" placeholder="e.g. 14" />
+                        <span class="text-danger small" asp-validation-for="Input.DeliveryDays"></span>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label" asp-for="Input.CoverLetter">Your proposal</label>
+                    <textarea class="form-control" asp-for="Input.CoverLetter" rows="5" maxlength="2000" placeholder="Explain your approach, relevant experience, and milestones"></textarea>
+                    <span class="text-danger small" asp-validation-for="Input.CoverLetter"></span>
+                </div>
+                <div>
+                    <button class="hub-btn-primary" type="submit">Submit proposal</button>
+                </div>
+            </form>
         </div>
-        <div class="mb-3">
-            <label class="form-label" asp-for="Input.DeliveryDays"></label>
-            <input class="form-control" asp-for="Input.DeliveryDays" type="number" min="1" max="365" />
-            <span class="text-danger" asp-validation-for="Input.DeliveryDays"></span>
-        </div>
-        <div class="mb-3">
-            <label class="form-label" asp-for="Input.CoverLetter"></label>
-            <textarea class="form-control" asp-for="Input.CoverLetter" rows="5" maxlength="2000"></textarea>
-            <span class="text-danger" asp-validation-for="Input.CoverLetter"></span>
-        </div>
-        <button class="btn btn-success" type="submit">Submit proposal</button>
-    </form>
+    </div>
 }
 else if (p.Status != "Open")
 {
     <div class="alert alert-secondary">This project is no longer open for proposals.</div>
 }
+else if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Freelancer") && User.IsInRole("Client"))
+{
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Want to bid on this project? Activate Seller mode on your account in one step.</span>
+        <a class="hub-btn-primary btn-sm" asp-page="/Account/ActivateProfile" asp-route-mode="Freelancer">Become a seller</a>
+    </div>
+}
 else
 {
-    <div class="alert alert-secondary"><a asp-page="/Account/Login" asp-route-returnUrl="@ViewContext.HttpContext.Request.Path">Sign in as a freelancer to submit a proposal.</a></div>
+    <div class="alert alert-secondary">
+        <a asp-page="/Account/Login" asp-route-returnUrl="@ViewContext.HttpContext.Request.Path">Sign in</a> or
+        <a asp-page="/Account/Register" asp-route-role="Freelancer">create an account</a> to submit a proposal.
+    </div>
 }
 
 @section Scripts {

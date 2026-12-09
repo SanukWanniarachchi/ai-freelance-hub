@@ -7,4 +7,5 @@ public sealed record AccountCredential(
     string Role,
     string AccountStatus,
     int? ClientId,
-    int? FreelancerId);
+    int? FreelancerId,
+    string? Username = null);

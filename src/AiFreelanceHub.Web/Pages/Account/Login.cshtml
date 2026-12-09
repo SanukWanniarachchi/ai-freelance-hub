@@ -4,29 +4,40 @@
     ViewData["Title"] = "Sign in";
 }
 
-<div class="row justify-content-center">
-    <div class="col-sm-10 col-md-7 col-lg-5">
-        <h1 class="h3 mb-3">Sign in</h1>
+<div class="hub-auth-wrap">
+    <div class="hub-auth-card">
+        <span class="hub-eyebrow">Welcome back</span>
+        <h1>Sign in to Skill Circuit</h1>
+        <p class="hub-auth-sub">Use your username or email to access your marketplace or staff workspace.</p>
+
         @if (TempData["RegistrationMessage"] is string notice)
         {
             <p class="alert alert-info" role="status">@notice</p>
         }
-        <form method="post">
+
+        <form method="post" class="d-grid gap-3">
             <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Input.Email" class="form-label">Email</label>
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0" role="alert"></div>
+
+            <div>
+                <label asp-for="Input.Email" class="form-label">Username or email</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="e.g. client01 or you@example.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
+
+            <div>
                 <label asp-for="Input.Password" class="form-label">Password</label>
-                <input asp-for="Input.Password" class="form-control" type="password" autocomplete="current-password" />
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
+                <input asp-for="Input.Password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
             </div>
-            <button type="submit" class="design-primary">Sign in</button>
-            <a class="ms-2" asp-page="/Account/Register">Create account</a>
+
+            <button type="submit" class="hub-btn-primary w-100 mt-1">Sign in</button>
         </form>
+
+        <div class="hub-auth-foot">
+            <span>New to Skill Circuit?</span>
+            <a asp-page="/Account/Register">Create one account →</a>
+        </div>
     </div>
 </div>
 

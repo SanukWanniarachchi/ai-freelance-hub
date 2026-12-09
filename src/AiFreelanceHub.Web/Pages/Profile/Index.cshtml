@@ -1,39 +1,110 @@
 @page
 @model AiFreelanceHub.Web.Pages.Profile.IndexModel
 @{
-    ViewData["Title"] = "My profile";
+    ViewData["Title"] = Model.IsClient ? "Buyer profile" : "Seller profile";
     var profile = Model.Profile!;
 }
-<h1>My profile</h1>
-@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
-<form method="post" class="d-grid gap-2">
-    <label for="profile-name">@(Model.IsClient ? "Company name" : "Full name")</label>
-    <input id="profile-name" name="name" value="@profile.Name" maxlength="150" required />
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Account @@@Model.Username</span>
+        <h1>@(Model.IsClient ? "Buyer profile" : "Seller profile")</h1>
+        <p>@(Model.IsClient ? "Update your company and location details shown on projects you post." : "Manage your public bio, hourly rate, AI skills, and offered services.")</p>
+    </div>
+    <div class="hub-profile-tabs mb-0">
+        @if (Model.HasClientProfile)
+        {
+            <a asp-page="/Profile/Index" asp-route-mode="Client" class="@(Model.IsClient ? "is-active" : "")">Buyer profile</a>
+        }
+        @if (Model.HasFreelancerProfile)
+        {
+            <a asp-page="/Profile/Index" asp-route-mode="Freelancer" class="@(!Model.IsClient ? "is-active" : "")">Seller profile</a>
+        }
+    </div>
+</div>
+
+@if (Model.Message is { } message)
+{
+    <p class="alert alert-info" role="status">@message</p>
+}
+
+@if (!Model.HasClientProfile || !Model.HasFreelancerProfile)
+{
+    var missingMode = Model.HasClientProfile ? "Freelancer" : "Client";
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <span>
+            @(missingMode == "Freelancer"
+                ? "Want to also offer AI services under this same username? Activate Seller mode in one step."
+                : "Want to also post AI projects and hire freelancers under this same username? Activate Buyer mode in one step.")
+        </span>
+        <a class="hub-btn-primary btn-sm" asp-page="/Account/ActivateProfile" asp-route-mode="@missingMode">
+            @(missingMode == "Freelancer" ? "Become a seller" : "Start hiring")
+        </a>
+    </div>
+}
+
+<form method="post" class="d-grid gap-3" style="max-width: 48rem">
+    <input type="hidden" name="mode" value="@Model.ActiveEditMode" />
+
     @if (Model.IsClient)
     {
-        <label for="country">Country</label>
-        <input id="country" name="country" value="@profile.Country" maxlength="60" required />
+        <div class="hub-field-group">
+            <div>
+                <label for="profile-name" class="form-label">Company or buyer name</label>
+                <input id="profile-name" class="form-control" name="name" value="@profile.Name" maxlength="150" required />
+            </div>
+            <div>
+                <label for="country" class="form-label">Country</label>
+                <input id="country" class="form-control" name="country" value="@profile.Country" maxlength="60" required />
+            </div>
+        </div>
     }
     else
     {
-        <label for="rate">Hourly rate (LKR)</label>
-        <input id="rate" name="rate" value="@profile.Rate?.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0.01" step="0.01" required />
-        <label for="bio">Bio</label>
-        <textarea id="bio" name="bio" maxlength="500">@profile.Bio</textarea>
+        <div class="hub-field-group">
+            <div>
+                <label for="profile-name" class="form-label">Full name</label>
+                <input id="profile-name" class="form-control" name="name" value="@profile.Name" maxlength="150" required />
+            </div>
+            <div>
+                <label for="rate" class="form-label">Hourly rate (LKR)</label>
+                <input id="rate" class="form-control" name="rate" value="@profile.Rate?.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0.01" step="0.01" required />
+            </div>
+        </div>
+
+        <div>
+            <label for="bio" class="form-label">Bio</label>
+            <textarea id="bio" class="form-control" name="bio" maxlength="500" rows="3" placeholder="Tell clients about your AI specialties and past projects">@profile.Bio</textarea>
+        </div>
+
         <fieldset>
-            <legend>AI skills</legend>
-            @foreach (var skill in Model.Skills)
-            {
-                <label class="me-3"><input name="skillIds" type="checkbox" value="@skill.Id" checked="@Model.SelectedSkills.Contains(skill.Id)" /> @skill.Name</label>
-            }
+            <legend class="form-label fs-6 mb-2">AI skills</legend>
+            <div class="hub-check-grid">
+                @foreach (var skill in Model.Skills)
+                {
+                    <label class="hub-check-pill">
+                        <input name="skillIds" type="checkbox" value="@skill.Id" checked="@Model.SelectedSkills.Contains(skill.Id)" />
+                        <span>@skill.Name</span>
+                    </label>
+                }
+            </div>
         </fieldset>
+
         <fieldset>
-            <legend>AI services</legend>
-            @foreach (var service in Model.Services)
-            {
-                <label class="me-3"><input name="serviceIds" type="checkbox" value="@service.Id" checked="@Model.SelectedServices.Contains(service.Id)" /> @service.Name</label>
-            }
+            <legend class="form-label fs-6 mb-2">AI services offered</legend>
+            <div class="hub-check-grid">
+                @foreach (var service in Model.Services)
+                {
+                    <label class="hub-check-pill">
+                        <input name="serviceIds" type="checkbox" value="@service.Id" checked="@Model.SelectedServices.Contains(service.Id)" />
+                        <span>@service.Name</span>
+                    </label>
+                }
+            </div>
         </fieldset>
     }
-    <div><button type="submit" class="design-primary">Save profile</button></div>
+
+    <div class="pt-1">
+        <button type="submit" class="hub-btn-primary">Save profile</button>
+    </div>
 </form>

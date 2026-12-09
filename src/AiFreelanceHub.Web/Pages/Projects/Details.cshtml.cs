@@ -42,11 +42,13 @@ public class DetailsModel(
             return RedirectToPage(new { id });
         }
 
-        // only allowed for Open projects where this freelancer has not sent a proposal yet
+        // only allowed for Open projects where this freelancer does not own the project and has not sent a proposal yet
         if (!CanSubmit)
         {
-            ModelState.AddModelError(string.Empty, "You cannot submit a proposal for this project.");
-            return Page();
+            TempData["Error"] = IsOwner
+                ? "You cannot submit a proposal for your own project."
+                : "You cannot submit a proposal for this project.";
+            return RedirectToPage(new { id });
         }
 
         if (!ModelState.IsValid)
@@ -83,7 +85,7 @@ public class DetailsModel(
         if (currentUser.FreelancerId is int freelancerId)
         {
             MyProposal = await proposalRepository.GetMineForProjectAsync(id, freelancerId, ct);
-            CanSubmit = Project.Status == "Open" && MyProposal is null;
+            CanSubmit = Project.Status == "Open" && !IsOwner && MyProposal is null;
         }
 
         return Project.Status == "Open" || IsOwner || MyProposal is not null || User.IsInRole("Admin") || User.IsInRole("Manager");

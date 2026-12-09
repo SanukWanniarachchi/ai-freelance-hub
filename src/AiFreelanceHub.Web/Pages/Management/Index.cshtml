@@ -2,29 +2,80 @@
 @model AiFreelanceHub.Web.Pages.Management.IndexModel
 @{
     ViewData["Title"] = "Manager reports";
+    var totalConfirmed = Model.Months.Sum(m => m.Amount);
+    var totalProjects = Model.Statuses.Sum(s => s.Count);
+    var ratedCount = Model.Ratings.Count(r => r.Rating is decimal);
 }
-<h1>Manager reports</h1>
-<section class="design-panel mb-3">
-    <h2 class="h4 p-3 mb-0">Monthly confirmed payments</h2>
-    <ul class="design-records">
-        @foreach (var month in Model.Months) { <li><strong>@month.Month</strong><span>@month.Count payments · LKR @month.Amount.ToString("N2")</span></li> }
-    </ul>
-</section>
-<section class="design-panel mb-3">
-    <h2 class="h4 p-3 mb-0">Projects by status</h2>
-    <ul class="design-records">
-        @foreach (var row in Model.Statuses) { <li><strong>@row.Status</strong><span>@row.Count</span></li> }
-    </ul>
-</section>
-<section class="design-panel mb-3">
-    <h2 class="h4 p-3 mb-0">Projects by service</h2>
-    <ul class="design-records">
-        @foreach (var row in Model.Services) { <li><strong>@row.Status</strong><span>@row.Count</span></li> }
-    </ul>
-</section>
-<section class="design-panel">
-    <h2 class="h4 p-3 mb-0">Freelancer ratings</h2>
-    <ul class="design-records">
-        @foreach (var row in Model.Ratings) { <li><strong>@row.Name</strong><span>@(row.Rating is decimal rating ? rating.ToString("N2") + "/5" : "No rating yet")</span></li> }
-    </ul>
-</section>
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Management insights</span>
+        <h1>Executive reports</h1>
+        <p>Live figures derived directly from confirmed SQL Server payments, projects, and freelancer reviews.</p>
+    </div>
+</div>
+
+<div class="hub-stats">
+    <div class="hub-stat">
+        <span>Confirmed revenue</span>
+        <strong>LKR @totalConfirmed.ToString("N2")</strong>
+    </div>
+    <div class="hub-stat">
+        <span>Total projects</span>
+        <strong>@totalProjects</strong>
+    </div>
+    <div class="hub-stat">
+        <span>Rated freelancers</span>
+        <strong>@ratedCount / @Model.Ratings.Count</strong>
+    </div>
+</div>
+
+<div class="hub-two-col">
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Monthly confirmed payments</h2></div>
+        <ul class="design-records">
+            @foreach (var month in Model.Months)
+            {
+                <li>
+                    <strong>@month.Month</strong>
+                    <span class="hub-num">@month.Count payment@(month.Count == 1 ? "" : "s") · <strong>LKR @month.Amount.ToString("N2")</strong></span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Projects by status</h2></div>
+        <ul class="design-records">
+            @foreach (var row in Model.Statuses)
+            {
+                <li><strong>@row.Status</strong><span class="hub-badge hub-num">@row.Count</span></li>
+            }
+        </ul>
+    </section>
+
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Projects by AI service</h2></div>
+        <ul class="design-records">
+            @foreach (var row in Model.Services)
+            {
+                <li><strong>@row.Status</strong><span class="hub-badge hub-badge-muted hub-num">@row.Count</span></li>
+            }
+        </ul>
+    </section>
+
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Freelancer ratings</h2></div>
+        <ul class="design-records">
+            @foreach (var row in Model.Ratings)
+            {
+                <li>
+                    <strong>@row.Name</strong>
+                    <span class="hub-badge @(row.Rating is decimal ? "hub-badge-success" : "hub-badge-muted") hub-num">
+                        @(row.Rating is decimal rating ? $"{rating:N2} / 5" : "No rating yet")
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

@@ -3,21 +3,53 @@
 @{
     ViewData["Title"] = "Disputes";
 }
-<h1>Disputes</h1>
-@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
-@if (Model.Items.Count == 0) { <p>No disputes have been reported.</p> }
-<ul class="design-records">
-    @foreach (var item in Model.Items)
-    {
-        <li>
-            <div><strong>@item.Title · @item.Status</strong><small>@item.Reporter · @item.Reason</small><small>@item.Resolution</small></div>
-            @if (item.Status == "Open")
-            {
-                <form method="post" asp-page-handler="Resolve" asp-route-id="@item.Id" class="d-grid gap-2">
-                    <textarea name="resolution" aria-label="Resolution" maxlength="1000" required></textarea>
-                    <button type="submit">Resolve dispute</button>
-                </form>
-            }
-        </li>
-    }
-</ul>
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Staff console</span>
+        <h1>Assignment disputes</h1>
+        <p>Review reported issues from buyers or sellers and record staff resolutions.</p>
+    </div>
+    <a class="hub-btn" asp-page="/Admin/Index">← Staff overview</a>
+</div>
+
+@if (Model.Message is { } message)
+{
+    <p class="alert alert-info" role="status">@message</p>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No disputes have been reported.</div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var item in Model.Items)
+        {
+            <section class="hub-panel">
+                <div class="hub-panel-head">
+                    <div>
+                        <h2 class="h6 mb-0">@item.Title</h2>
+                        <span class="text-muted small">Reported by @item.Reporter</span>
+                    </div>
+                    <span class="hub-badge @(item.Status == "Resolved" ? "hub-badge-success" : "hub-badge-warn")">@item.Status</span>
+                </div>
+                <div class="hub-panel-body">
+                    <p class="mb-2">@item.Reason</p>
+                    @if (!string.IsNullOrWhiteSpace(item.Resolution))
+                    {
+                        <p class="text-muted small mb-0"><strong>Resolution:</strong> @item.Resolution</p>
+                    }
+                    @if (item.Status == "Open")
+                    {
+                        <form method="post" asp-page-handler="Resolve" asp-route-id="@item.Id" class="d-grid gap-2 mt-3" style="max-width: 42rem;">
+                            <textarea class="form-control" name="resolution" aria-label="Resolution" placeholder="Enter the staff resolution note..." maxlength="1000" rows="2" required></textarea>
+                            <div><button type="submit" class="hub-btn-primary btn-sm">Resolve dispute</button></div>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}

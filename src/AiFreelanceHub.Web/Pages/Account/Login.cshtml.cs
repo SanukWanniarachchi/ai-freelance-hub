@@ -34,28 +34,20 @@ public sealed class LoginModel(
             return Page();
         }
 
-        if (!HasValidProfileContract(account))
+        if (!AccountPrincipalFactory.HasValidProfileContract(account))
         {
             logger.LogError("Account {AccountId} has an inconsistent role/profile relationship.", account.AccountId);
             ModelState.AddModelError(string.Empty, "This account is not configured correctly. Contact an administrator.");
             return Page();
         }
 
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, account.AccountId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            new(ClaimTypes.Name, account.Email),
-            new(ClaimTypes.Role, account.Role)
-        };
-        if (account.ClientId is int clientId) claims.Add(new Claim("ClientId", clientId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        if (account.FreelancerId is int freelancerId) claims.Add(new Claim("FreelancerId", freelancerId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var activeMode = AccountPrincipalFactory.ResolveActiveMode(account);
+        var principal = AccountPrincipalFactory.CreatePrincipal(account, activeMode);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
+            principal, new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
 
         if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)) return LocalRedirect(ReturnUrl);
-        return RedirectToPage(account.Role switch
+        return RedirectToPage(activeMode switch
         {
             "Client" => "/Projects/Mine",
             "Freelancer" => "/Projects/Index",
@@ -78,20 +70,12 @@ public sealed class LoginModel(
         }
     }
 
-    private static bool HasValidProfileContract(AccountCredential account) => account.Role switch
-    {
-        "Client" => account.ClientId is > 0 && account.FreelancerId is null,
-        "Freelancer" => account.FreelancerId is > 0 && account.ClientId is null,
-        "Admin" or "Manager" => account.ClientId is null && account.FreelancerId is null,
-        _ => false
-    };
-
     public sealed class InputModel
     {
-        [Required, EmailAddress, StringLength(256)]
+        [Required(ErrorMessage = "Enter your username or email."), StringLength(256, MinimumLength = 3)]
         public string Email { get; set; } = string.Empty;
 
-        [Required, StringLength(256, MinimumLength = 1)]
+        [Required(ErrorMessage = "Enter your password."), StringLength(256, MinimumLength = 1)]
         public string Password { get; set; } = string.Empty;
     }
 }

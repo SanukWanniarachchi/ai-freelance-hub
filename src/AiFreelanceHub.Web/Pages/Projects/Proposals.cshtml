@@ -4,50 +4,62 @@
     ViewData["Title"] = "Proposals";
     var project = Model.Project!;
     var canAccept = project.Status == "Open";
+    var statusBadge = project.Status switch
+    {
+        "Open" or "Completed" => "hub-badge-success",
+        "In Progress" => "hub-badge-warn",
+        _ => "hub-badge-muted"
+    };
 }
 
-@* Proposals of one project with an Accept button for the client *@
 <partial name="_HiringFlash" />
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+<div class="hub-page-head">
     <div>
-        <h1 class="h3 mb-1">@project.Title</h1>
-        <div class="text-muted">Budget LKR @project.Budget.ToString("N0") · <span class="badge text-bg-secondary">@project.Status</span></div>
+        <span class="hub-eyebrow">Project proposals (@Model.Proposals.Count)</span>
+        <h1>@project.Title</h1>
+        <p>Budget LKR @project.Budget.ToString("N0") · <span class="hub-badge @statusBadge ms-1">@project.Status</span></p>
     </div>
-    <a class="btn btn-outline-secondary" asp-page="/Projects/Mine">Back to my projects</a>
+    <a class="hub-btn" asp-page="/Projects/Mine">← Back to my projects</a>
 </div>
-
-<h2 class="h5">Proposals (@Model.Proposals.Count)</h2>
-<p class="text-muted">Compare proposals and choose the best fit for your project.</p>
 
 @if (Model.Proposals.Count == 0)
 {
-    <div class="alert alert-info">No proposals yet.</div>
+    <div class="alert alert-info">No proposals submitted yet. Freelancers browsing open projects will appear here once they bid.</div>
 }
 else
 {
-    foreach (var pr in Model.Proposals)
-    {
-        <div class="card mb-3">
-            <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between gap-2">
-                    <h3 class="h6 mb-1">@pr.FreelancerName</h3>
-                    <span class="badge @(pr.Status == "Accepted" ? "text-bg-success" : pr.Status == "Pending" ? "text-bg-secondary" : "text-bg-light border")">@pr.Status</span>
+    <div class="d-grid gap-3">
+        @foreach (var pr in Model.Proposals)
+        {
+            var prBadge = pr.Status switch
+            {
+                "Accepted" => "hub-badge-success",
+                "Pending" => "hub-badge-warn",
+                _ => "hub-badge-muted"
+            };
+            <div class="hub-panel">
+                <div class="hub-panel-head">
+                    <div>
+                        <h3 class="mb-0">@pr.FreelancerName</h3>
+                        <span class="text-muted small">Sent @pr.SubmittedAt.ToString("yyyy-MM-dd") (UTC)</span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="hub-price">LKR @pr.BidAmount.ToString("N0") · @pr.DeliveryDays d</span>
+                        <span class="hub-badge @prBadge">@pr.Status</span>
+                    </div>
                 </div>
-                <div class="mb-2">
-                    <strong>LKR @pr.BidAmount.ToString("N0")</strong> · @pr.DeliveryDays day(s)
-                    <span class="text-muted small">· sent @pr.SubmittedAt.ToString("yyyy-MM-dd") (UTC)</span>
+                <div class="hub-panel-body">
+                    <p class="mb-3" style="white-space: pre-line; line-height: 1.55;">@pr.CoverLetter</p>
+                    @if (canAccept && pr.Status == "Pending")
+                    {
+                        <form method="post" asp-page-handler="Accept" asp-route-id="@project.ProjectId" asp-route-proposalId="@pr.ProposalId"
+                              onsubmit="return confirm('Accept this proposal? Other pending proposals on this project will be rejected.');">
+                            <button class="hub-btn-primary btn-sm" type="submit">Accept proposal &amp; hire</button>
+                        </form>
+                    }
                 </div>
-                <p class="mb-3" style="white-space: pre-line">@pr.CoverLetter</p>
-
-                @if (canAccept && pr.Status == "Pending")
-                {
-                    <form method="post" asp-page-handler="Accept" asp-route-id="@project.ProjectId" asp-route-proposalId="@pr.ProposalId"
-                          onsubmit="return confirm('Accept this proposal? The other pending proposals will be rejected.');">
-                        <button class="btn btn-success btn-sm" type="submit">Accept proposal</button>
-                    </form>
-                }
             </div>
-        </div>
-    }
+        }
+    </div>
 }

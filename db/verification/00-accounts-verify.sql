@@ -7,13 +7,13 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
 SET NUMERIC_ROUNDABORT OFF;
 GO
-SELECT AccountId, Email, Role, AccountStatus, CreatedAt, UpdatedAt
+SELECT AccountId, Username, Email, Role, AccountStatus, CreatedAt, UpdatedAt
 FROM dbo.Accounts ORDER BY AccountId;
 
 SELECT Role, AccountStatus, COUNT(*) AS AccountCount
 FROM dbo.Accounts GROUP BY Role, AccountStatus ORDER BY Role, AccountStatus;
 
--- Duplicate normalized emails must never be returned.
+-- Duplicate normalized emails or usernames must never be returned.
 IF EXISTS
 (
     SELECT NormalizedEmail FROM dbo.Accounts
@@ -21,23 +21,24 @@ IF EXISTS
 )
     THROW 54030, 'Duplicate normalized account email found.', 1;
 
--- Once Nahid's profile tables are installed, every profile must point to one account
--- of the matching role, and each Client/Freelancer login must resolve to its profile.
+IF EXISTS
+(
+    SELECT NormalizedUsername FROM dbo.Accounts
+    WHERE Username IS NOT NULL
+    GROUP BY NormalizedUsername HAVING COUNT(*) > 1
+)
+    THROW 54035, 'Duplicate normalized account username found.', 1;
+
+-- Marketplace accounts (Client/Freelancer) may hold a Buyer profile, a Seller profile, or both.
+-- Staff accounts (Admin/Manager) must never hold either profile.
 IF OBJECT_ID(N'dbo.Clients', N'U') IS NOT NULL
 BEGIN
     IF EXISTS
     (
         SELECT 1 FROM dbo.Clients AS c
         LEFT JOIN dbo.Accounts AS a ON a.AccountId = c.AccountId
-        WHERE a.AccountId IS NULL OR a.Role <> N'Client'
-    ) THROW 54031, 'Client profile is missing a matching Client account.', 1;
-
-    IF EXISTS
-    (
-        SELECT 1 FROM dbo.Accounts AS a
-        LEFT JOIN dbo.Clients AS c ON c.AccountId = a.AccountId
-        WHERE a.Role = N'Client' AND c.ClientId IS NULL
-    ) THROW 54032, 'Client account has no Client profile.', 1;
+        WHERE a.AccountId IS NULL OR a.Role NOT IN (N'Client', N'Freelancer')
+    ) THROW 54031, 'Client profile is missing a matching marketplace account.', 1;
 END;
 
 IF OBJECT_ID(N'dbo.Freelancers', N'U') IS NOT NULL
@@ -46,15 +47,19 @@ BEGIN
     (
         SELECT 1 FROM dbo.Freelancers AS f
         LEFT JOIN dbo.Accounts AS a ON a.AccountId = f.AccountId
-        WHERE a.AccountId IS NULL OR a.Role <> N'Freelancer'
-    ) THROW 54033, 'Freelancer profile is missing a matching Freelancer account.', 1;
+        WHERE a.AccountId IS NULL OR a.Role NOT IN (N'Client', N'Freelancer')
+    ) THROW 54033, 'Freelancer profile is missing a matching marketplace account.', 1;
+END;
 
+IF OBJECT_ID(N'dbo.Clients', N'U') IS NOT NULL AND OBJECT_ID(N'dbo.Freelancers', N'U') IS NOT NULL
+BEGIN
     IF EXISTS
     (
         SELECT 1 FROM dbo.Accounts AS a
+        LEFT JOIN dbo.Clients AS c ON c.AccountId = a.AccountId
         LEFT JOIN dbo.Freelancers AS f ON f.AccountId = a.AccountId
-        WHERE a.Role = N'Freelancer' AND f.FreelancerId IS NULL
-    ) THROW 54034, 'Freelancer account has no Freelancer profile.', 1;
+        WHERE a.Role IN (N'Client', N'Freelancer') AND c.ClientId IS NULL AND f.FreelancerId IS NULL
+    ) THROW 54032, 'Marketplace account has neither a Buyer nor a Seller profile.', 1;
 END;
 
 -- Constraint checks. Every rejected insert is rolled back; test hashes are not

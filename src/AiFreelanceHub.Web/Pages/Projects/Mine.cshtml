@@ -4,34 +4,51 @@
     ViewData["Title"] = "My projects";
 }
 
-@* The client's own projects *@
 <partial name="_HiringFlash" />
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">My projects</h1>
-    <a class="btn btn-primary" asp-page="/Projects/Create">Post a project</a>
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Buyer workspace</span>
+        <h1>My projects</h1>
+        <p>Track briefs you've posted, compare incoming bids, and move selected proposals into active assignments.</p>
+    </div>
+    <a class="hub-btn-primary" asp-page="/Projects/Create">+ Post a project</a>
 </div>
 
 @if (Model.Projects.Count == 0)
 {
-    <div class="alert alert-info">You have not posted a project yet.</div>
+    <div class="alert alert-info">You haven't posted any projects yet. Click <strong>Post a project</strong> to create your first brief.</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
+    <div class="hub-table-wrap">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr><th>Project</th><th>Status</th><th class="text-end">Budget (LKR)</th><th class="text-center">Proposals</th><th></th></tr>
+                <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th class="text-end">Budget (LKR)</th>
+                    <th class="text-center">Proposals</th>
+                    <th class="text-end">Action</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var p in Model.Projects)
                 {
+                    var badge = p.Status switch
+                    {
+                        "Open" or "Completed" => "hub-badge-success",
+                        "In Progress" => "hub-badge-warn",
+                        _ => "hub-badge-muted"
+                    };
                     <tr>
-                        <td><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a></td>
-                        <td><span class="badge text-bg-secondary">@p.Status</span></td>
-                        <td class="text-end">@p.Budget.ToString("N0")</td>
-                        <td class="text-center">@p.ProposalCount (@p.PendingCount pending)</td>
-                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">Proposals</a></td>
+                        <td><strong><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.Title</a></strong></td>
+                        <td><span class="hub-badge @badge">@p.Status</span></td>
+                        <td class="text-end hub-num">@p.Budget.ToString("N0")</td>
+                        <td class="text-center hub-num">@p.ProposalCount <span class="text-muted small">(@p.PendingCount pending)</span></td>
+                        <td class="text-end">
+                            <a class="hub-btn btn-sm" asp-page="/Projects/Proposals" asp-route-id="@p.ProjectId">Proposals</a>
+                        </td>
                     </tr>
                 }
             </tbody>

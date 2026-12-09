@@ -3,50 +3,117 @@
 @{
     ViewData["Title"] = "Staff overview";
 }
-<h1>Staff overview</h1>
-<p><a asp-page="/Admin/Catalog">Manage AI skills and services</a></p>
-@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
-<section class="design-panel mb-3">
-    <h2 class="h4 p-3 mb-0">Accounts</h2>
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Staff console</span>
+        <h1>Staff overview</h1>
+        <p>Manage marketplace accounts, monitor projects, and confirm or decline pending payments.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="hub-btn" asp-page="/Admin/Catalog">AI catalog</a>
+        <a class="hub-btn" asp-page="/Admin/Disputes">Disputes</a>
+    </div>
+</div>
+
+@if (Model.Message is { } message)
+{
+    <p class="alert alert-info" role="status">@message</p>
+}
+
+<div class="hub-stats">
+    <div class="hub-stat">
+        <span>Marketplace accounts</span>
+        <strong>@Model.Accounts.Count</strong>
+    </div>
+    <div class="hub-stat">
+        <span>Total projects</span>
+        <strong>@Model.Projects.Count</strong>
+    </div>
+    <div class="hub-stat">
+        <span>Pending payments</span>
+        <strong>@Model.Payments.Count(p => p.Status == "Pending")</strong>
+    </div>
+</div>
+
+<section class="hub-panel mb-3">
+    <div class="hub-panel-head"><h2>Accounts</h2></div>
     <ul class="design-records">
         @foreach (var account in Model.Accounts)
         {
             <li>
-                <div><strong>@account.Email</strong><small>@account.Role · @account.Status</small></div>
-                @if (account.Status is "Active" or "Suspended")
-                {
-                    <form method="post" asp-page-handler="Account" asp-route-id="@account.Id">
-                        <button type="submit" name="status" value="@(account.Status == "Active" ? "Suspended" : "Active")">@(account.Status == "Active" ? "Suspend" : "Reactivate")</button>
-                    </form>
-                }
+                <div>
+                    <strong>@@@account.Username <span class="text-muted fw-normal small">(@account.Email)</span></strong>
+                    <small>@account.Role</small>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="hub-badge @(account.Status == "Active" ? "hub-badge-success" : "hub-badge-danger")">@account.Status</span>
+                    @if (account.Status is "Active" or "Suspended")
+                    {
+                        <form method="post" asp-page-handler="Account" asp-route-id="@account.Id" class="m-0">
+                            <button type="submit" class="@(account.Status == "Active" ? "hub-btn-danger" : "hub-btn") btn-sm"
+                                    name="status" value="@(account.Status == "Active" ? "Suspended" : "Active")">
+                                @(account.Status == "Active" ? "Suspend" : "Reactivate")
+                            </button>
+                        </form>
+                    }
+                </div>
             </li>
         }
     </ul>
 </section>
-<section class="design-panel mb-3">
-    <h2 class="h4 p-3 mb-0">Projects and proposals</h2>
-    <ul class="design-records">
-        @foreach (var project in Model.Projects)
-        {
-            <li><strong>@project.Title</strong><span>@project.Status · @project.Proposals proposals</span></li>
-        }
-    </ul>
-</section>
-<section class="design-panel">
-    <h2 class="h4 p-3 mb-0">Payments</h2>
-    <ul class="design-records">
-        @foreach (var payment in Model.Payments)
-        {
-            <li>
-                <div><strong>@payment.Project</strong><small>LKR @payment.Amount.ToString("N2") · @payment.Status</small></div>
-                @if (payment.Status == "Pending")
+
+<div class="hub-two-col">
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Projects &amp; proposals</h2></div>
+        <ul class="design-records">
+            @foreach (var project in Model.Projects)
+            {
+                var pBadge = project.Status switch
                 {
-                    <form method="post" asp-page-handler="Payment" asp-route-id="@payment.Id">
-                        <button type="submit" name="status" value="Confirmed">Confirm payment</button>
-                        <button type="submit" name="status" value="Failed">Mark failed</button>
-                    </form>
-                }
-            </li>
-        }
-    </ul>
-</section>
+                    "Open" or "Completed" => "hub-badge-success",
+                    "In Progress" => "hub-badge-warn",
+                    _ => "hub-badge-muted"
+                };
+                <li>
+                    <div>
+                        <strong>@project.Title</strong>
+                        <small class="hub-num">@project.Proposals proposal@(project.Proposals == 1 ? "" : "s")</small>
+                    </div>
+                    <span class="hub-badge @pBadge">@project.Status</span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="hub-panel">
+        <div class="hub-panel-head"><h2>Payments</h2></div>
+        <ul class="design-records">
+            @foreach (var payment in Model.Payments)
+            {
+                var payBadge = payment.Status switch
+                {
+                    "Confirmed" => "hub-badge-success",
+                    "Pending" => "hub-badge-warn",
+                    _ => "hub-badge-danger"
+                };
+                <li>
+                    <div>
+                        <strong>@payment.Project</strong>
+                        <small class="hub-num">LKR @payment.Amount.ToString("N2")</small>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="hub-badge @payBadge">@payment.Status</span>
+                        @if (payment.Status == "Pending")
+                        {
+                            <form method="post" asp-page-handler="Payment" asp-route-id="@payment.Id" class="d-flex gap-1 m-0">
+                                <button type="submit" class="hub-btn-primary btn-sm" name="status" value="Confirmed">Confirm</button>
+                                <button type="submit" class="hub-btn-danger btn-sm" name="status" value="Failed">Fail</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

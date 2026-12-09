@@ -4,40 +4,60 @@
     ViewData["Title"] = "My proposals";
 }
 
-@* The freelancer's own proposals *@
 <partial name="_HiringFlash" />
 
-<h1 class="h3 mb-3">My proposals</h1>
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Seller workspace</span>
+        <h1>My proposals</h1>
+        <p>Track all bids you've submitted and withdraw pending ones if your availability changes.</p>
+    </div>
+    <a class="hub-btn-primary" asp-page="/Projects/Index">Find more work</a>
+</div>
 
 @if (Model.Proposals.Count == 0)
 {
     <div class="alert alert-info">
-        You have not sent any proposals yet. <a asp-page="/Projects/Index">Browse projects</a> to get started.
+        You haven't sent any proposals yet. <a asp-page="/Projects/Index">Browse open projects</a> to get started.
     </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
+    <div class="hub-table-wrap">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr><th>Project</th><th class="text-end">Bid (LKR)</th><th class="text-end">Days</th><th>Proposal</th><th>Project status</th><th>Sent (UTC)</th><th></th></tr>
+                <tr>
+                    <th>Project</th>
+                    <th class="text-end">Bid (LKR)</th>
+                    <th class="text-end">Days</th>
+                    <th>Proposal</th>
+                    <th>Project status</th>
+                    <th>Sent (UTC)</th>
+                    <th class="text-end">Action</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var p in Model.Proposals)
                 {
+                    var prBadge = p.Status switch
+                    {
+                        "Accepted" => "hub-badge-success",
+                        "Pending" => "hub-badge-warn",
+                        _ => "hub-badge-muted"
+                    };
                     <tr>
-                        <td><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.ProjectTitle</a></td>
-                        <td class="text-end">@p.BidAmount.ToString("N0")</td>
-                        <td class="text-end">@p.DeliveryDays</td>
-                        <td><span class="badge @(p.Status == "Accepted" ? "text-bg-success" : p.Status == "Pending" ? "text-bg-secondary" : "text-bg-light border")">@p.Status</span></td>
-                        <td>@p.ProjectStatus</td>
-                        <td>@p.SubmittedAt.ToString("yyyy-MM-dd")</td>
+                        <td><strong><a class="text-decoration-none" asp-page="/Projects/Details" asp-route-id="@p.ProjectId">@p.ProjectTitle</a></strong></td>
+                        <td class="text-end hub-num">@p.BidAmount.ToString("N0")</td>
+                        <td class="text-end hub-num">@p.DeliveryDays</td>
+                        <td><span class="hub-badge @prBadge">@p.Status</span></td>
+                        <td class="text-muted small">@p.ProjectStatus</td>
+                        <td class="text-muted small hub-num">@p.SubmittedAt.ToString("yyyy-MM-dd")</td>
                         <td class="text-end">
                             @if (p.Status == "Pending")
                             {
                                 <form method="post" asp-page-handler="Withdraw" asp-route-proposalId="@p.ProposalId"
                                       onsubmit="return confirm('Withdraw this proposal?');">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
+                                    <button class="hub-btn-danger btn-sm" type="submit">Withdraw</button>
                                 </form>
                             }
                         </td>

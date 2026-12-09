@@ -3,79 +3,187 @@
 @{
     ViewData["Title"] = "Assignments";
 }
-<h1>Assignments</h1>
+
+<div class="hub-page-head">
+    <div>
+        <span class="hub-eyebrow">Active work</span>
+        <h1>Assignments</h1>
+        <p>Track agreed amounts, payments, completion, reviews, and any disputes in one place.</p>
+    </div>
+</div>
+
 @if (Model.Message is { } message)
 {
     <p role="status" class="alert alert-info">@message</p>
 }
+
 @if (Model.Assignments.Count == 0)
 {
-    <p>Accepted projects will appear here.</p>
+    <div class="alert alert-info">Accepted projects will appear here once a proposal is hired.</div>
 }
 else
 {
-    <nav aria-label="Your assignments" class="d-flex flex-wrap gap-2 mb-3">
+    <nav aria-label="Your assignments" class="hub-assignment-tabs">
         @foreach (var item in Model.Assignments)
         {
-            <a class="btn btn-outline-secondary" asp-route-id="@item.Id" aria-current="@(Model.Selected?.Id == item.Id ? "page" : null)">@item.Title</a>
+            <a class="hub-assignment-tab" asp-route-id="@item.Id" aria-current="@(Model.Selected?.Id == item.Id ? "page" : null)">
+                <span>@item.Title</span>
+                <span class="hub-badge hub-badge-muted">@(item.IsClientSide ? "Buyer" : "Seller")</span>
+            </a>
         }
     </nav>
 }
+
 @if (Model.Selected is { } assignment)
 {
-    <h2>@assignment.Title</h2>
-    <p>@assignment.Status · Agreed LKR @assignment.Agreed.ToString("N2") · Balance LKR @assignment.Outstanding.ToString("N2")</p>
-    @if (Model.IsClient && assignment.Status == "In Progress")
+    var statusBadge = assignment.Status switch
     {
-        <form method="post" asp-page-handler="Complete" asp-route-id="@assignment.Id" class="mb-3"><button type="submit">Mark complete</button></form>
-    }
-    <h3>Payments</h3>
-    @if (Model.Payments.Count == 0) { <p>No payment records yet.</p> }
-    <ul class="list-group mb-3">
-        @foreach (var payment in Model.Payments)
-        {
-            <li class="list-group-item">LKR @payment.Amount.ToString("N2") · @payment.Status · @payment.PaidAt.ToString("yyyy-MM-dd")</li>
-        }
-    </ul>
-    @if (Model.IsClient && assignment.Outstanding > 0)
-    {
-        <form method="post" asp-page-handler="Payment" asp-route-id="@assignment.Id" class="d-flex flex-wrap gap-2 align-items-center mb-4">
-            <label for="payment-amount">Amount (LKR)</label>
-            <input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" required />
-            <button type="submit" class="design-primary">Record payment</button>
-        </form>
-    }
-    <h3>Reviews</h3>
-    <ul class="list-group mb-3">
-        @foreach (var review in Model.Reviews)
-        {
-            <li class="list-group-item">@(review.Direction == "ClientToFreelancer" ? "Client review" : "Freelancer review") · @review.Rating/5 · @review.Comment</li>
-        }
-    </ul>
-    @if (assignment.Status == "Completed" && !Model.Reviews.Any(review => review.Direction == (Model.IsClient ? "ClientToFreelancer" : "FreelancerToClient")))
-    {
-        <form method="post" asp-page-handler="Review" asp-route-id="@assignment.Id" class="d-grid gap-2">
-            <label for="review-rating">Rating (1–5)</label>
-            <input id="review-rating" name="rating" type="number" min="1" max="5" required />
-            <label for="review-comment">Comment (optional)</label>
-            <textarea id="review-comment" name="comment" maxlength="1000"></textarea>
-            <div><button type="submit" class="design-primary">Submit review</button></div>
-        </form>
-    }
+        "Completed" => "hub-badge-success",
+        "In Progress" => "hub-badge-warn",
+        _ => "hub-badge-muted"
+    };
 
-    <h3 class="mt-4">Disputes</h3>
-    <ul class="design-records mb-3">
-        @foreach (var dispute in Model.Disputes)
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">@assignment.Title</h2>
+            <span class="hub-badge @statusBadge">@assignment.Status</span>
+            <span class="hub-badge hub-badge-muted ms-1">Your role: @(assignment.IsClientSide ? "Buyer (Client)" : "Seller (Freelancer)")</span>
+        </div>
+        @if (Model.IsClient && assignment.Status == "In Progress")
         {
-            <li><div><strong>@dispute.Reason</strong><small>@dispute.Resolution</small></div><span>@dispute.Status</span></li>
+            <form method="post" asp-page-handler="Complete" asp-route-id="@assignment.Id" class="m-0">
+                <button type="submit" class="hub-btn-primary">Mark complete</button>
+            </form>
         }
-    </ul>
-    @if (!Model.Disputes.Any(dispute => dispute.Status == "Open"))
-    {
-        <form method="post" asp-page-handler="Dispute" asp-route-id="@assignment.Id" class="d-grid gap-2">
-            <label for="dispute-reason">Describe the issue</label>
-            <textarea id="dispute-reason" name="reason" maxlength="1000" required></textarea>
-            <div><button type="submit">Raise dispute</button></div>
-        </form>
-    }
+    </div>
+
+    <div class="hub-stats">
+        <div class="hub-stat">
+            <span>Agreed amount</span>
+            <strong>LKR @assignment.Agreed.ToString("N2")</strong>
+        </div>
+        <div class="hub-stat">
+            <span>Outstanding balance</span>
+            <strong>LKR @assignment.Outstanding.ToString("N2")</strong>
+        </div>
+        <div class="hub-stat">
+            <span>Payments logged</span>
+            <strong>@Model.Payments.Count</strong>
+        </div>
+    </div>
+
+    <div class="hub-two-col">
+        <section class="hub-panel">
+            <div class="hub-panel-head"><h3>Payments</h3></div>
+            <div class="hub-panel-body">
+                @if (Model.Payments.Count == 0)
+                {
+                    <p class="text-muted small mb-3">No payment records yet.</p>
+                }
+                else
+                {
+                    <ul class="design-records mb-3" style="margin: -1.15rem -1.15rem 1rem; border-bottom: 1px solid var(--line);">
+                        @foreach (var payment in Model.Payments)
+                        {
+                            var payBadge = payment.Status switch
+                            {
+                                "Confirmed" => "hub-badge-success",
+                                "Pending" => "hub-badge-warn",
+                                _ => "hub-badge-danger"
+                            };
+                            <li>
+                                <div>
+                                    <strong class="hub-num">LKR @payment.Amount.ToString("N2")</strong>
+                                    <small>@payment.PaidAt.ToString("yyyy-MM-dd") (UTC)</small>
+                                </div>
+                                <span class="hub-badge @payBadge">@payment.Status</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (Model.IsClient && assignment.Outstanding > 0)
+                {
+                    <form method="post" asp-page-handler="Payment" asp-route-id="@assignment.Id" class="d-grid gap-2">
+                        <label for="payment-amount" class="form-label mb-0">Record payment (LKR)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input id="payment-amount" class="form-control" style="flex: 1 1 10rem;" name="amount" type="number" min="0.01" step="0.01" placeholder="Max @assignment.Outstanding.ToString("0.00")" required />
+                            <button type="submit" class="hub-btn-primary">Record</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </section>
+
+        <section class="hub-panel">
+            <div class="hub-panel-head"><h3>Reviews</h3></div>
+            <div class="hub-panel-body">
+                @if (Model.Reviews.Count == 0)
+                {
+                    <p class="text-muted small mb-3">No reviews submitted yet.</p>
+                }
+                else
+                {
+                    <ul class="design-records mb-3" style="margin: -1.15rem -1.15rem 1rem; border-bottom: 1px solid var(--line);">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <li>
+                                <div>
+                                    <strong>@(review.Direction == "ClientToFreelancer" ? "Buyer → Seller" : "Seller → Buyer")</strong>
+                                    <small>@(string.IsNullOrWhiteSpace(review.Comment) ? "No written comment." : review.Comment)</small>
+                                </div>
+                                <span class="hub-badge hub-badge-success hub-num">@review.Rating / 5</span>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (assignment.Status == "Completed" && !Model.Reviews.Any(review => review.Direction == (Model.IsClient ? "ClientToFreelancer" : "FreelancerToClient")))
+                {
+                    <form method="post" asp-page-handler="Review" asp-route-id="@assignment.Id" class="d-grid gap-2">
+                        <label for="review-rating" class="form-label mb-0">Rating (1–5)</label>
+                        <input id="review-rating" class="form-control" name="rating" type="number" min="1" max="5" required />
+                        <label for="review-comment" class="form-label mb-0">Comment (optional)</label>
+                        <textarea id="review-comment" class="form-control" name="comment" maxlength="1000" rows="3"></textarea>
+                        <div><button type="submit" class="hub-btn-primary">Submit review</button></div>
+                    </form>
+                }
+                else if (assignment.Status != "Completed")
+                {
+                    <p class="text-muted small mb-0">Reviews unlock once the buyer marks this assignment completed.</p>
+                }
+            </div>
+        </section>
+    </div>
+
+    <section class="hub-panel mt-3">
+        <div class="hub-panel-head"><h3>Disputes</h3></div>
+        <div class="hub-panel-body">
+            @if (Model.Disputes.Count > 0)
+            {
+                <ul class="design-records mb-3" style="margin: -1.15rem -1.15rem 1rem; border-bottom: 1px solid var(--line);">
+                    @foreach (var dispute in Model.Disputes)
+                    {
+                        <li>
+                            <div>
+                                <strong>@dispute.Reason</strong>
+                                @if (!string.IsNullOrWhiteSpace(dispute.Resolution))
+                                {
+                                    <small>Staff resolution: @dispute.Resolution</small>
+                                }
+                            </div>
+                            <span class="hub-badge @(dispute.Status == "Resolved" ? "hub-badge-success" : "hub-badge-warn")">@dispute.Status</span>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (!Model.Disputes.Any(dispute => dispute.Status == "Open"))
+            {
+                <form method="post" asp-page-handler="Dispute" asp-route-id="@assignment.Id" class="d-grid gap-2" style="max-width: 42rem;">
+                    <label for="dispute-reason" class="form-label mb-0">Need staff help? Describe the issue</label>
+                    <textarea id="dispute-reason" class="form-control" name="reason" maxlength="1000" rows="2" required></textarea>
+                    <div><button type="submit" class="hub-btn">Raise dispute</button></div>
+                </form>
+            }
+        </div>
+    </section>
 }

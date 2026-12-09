@@ -30,17 +30,17 @@ BEGIN TRY
 
     -- accounts for the sample profiles (10 clients and 10 freelancers)
     DECLARE @Hash NVARCHAR(512) = N'SAMPLE-PLACEHOLDER-NOT-A-LOGIN';
-    INSERT INTO dbo.Accounts (Email, PasswordHash, Role)
-    VALUES (N'client01@example.com', @Hash, N'Client'), (N'client02@example.com', @Hash, N'Client'),
-           (N'client03@example.com', @Hash, N'Client'), (N'client04@example.com', @Hash, N'Client'),
-           (N'client05@example.com', @Hash, N'Client'), (N'client06@example.com', @Hash, N'Client'),
-           (N'client07@example.com', @Hash, N'Client'), (N'client08@example.com', @Hash, N'Client'),
-           (N'client09@example.com', @Hash, N'Client'), (N'client10@example.com', @Hash, N'Client'),
-           (N'freelancer01@example.com', @Hash, N'Freelancer'), (N'freelancer02@example.com', @Hash, N'Freelancer'),
-           (N'freelancer03@example.com', @Hash, N'Freelancer'), (N'freelancer04@example.com', @Hash, N'Freelancer'),
-           (N'freelancer05@example.com', @Hash, N'Freelancer'), (N'freelancer06@example.com', @Hash, N'Freelancer'),
-           (N'freelancer07@example.com', @Hash, N'Freelancer'), (N'freelancer08@example.com', @Hash, N'Freelancer'),
-           (N'freelancer09@example.com', @Hash, N'Freelancer'), (N'freelancer10@example.com', @Hash, N'Freelancer');
+    INSERT INTO dbo.Accounts (Username, Email, PasswordHash, Role)
+    VALUES (N'client01', N'client01@example.com', @Hash, N'Client'), (N'client02', N'client02@example.com', @Hash, N'Client'),
+           (N'client03', N'client03@example.com', @Hash, N'Client'), (N'client04', N'client04@example.com', @Hash, N'Client'),
+           (N'client05', N'client05@example.com', @Hash, N'Client'), (N'client06', N'client06@example.com', @Hash, N'Client'),
+           (N'client07', N'client07@example.com', @Hash, N'Client'), (N'client08', N'client08@example.com', @Hash, N'Client'),
+           (N'client09', N'client09@example.com', @Hash, N'Client'), (N'client10', N'client10@example.com', @Hash, N'Client'),
+           (N'freelancer01', N'freelancer01@example.com', @Hash, N'Freelancer'), (N'freelancer02', N'freelancer02@example.com', @Hash, N'Freelancer'),
+           (N'freelancer03', N'freelancer03@example.com', @Hash, N'Freelancer'), (N'freelancer04', N'freelancer04@example.com', @Hash, N'Freelancer'),
+           (N'freelancer05', N'freelancer05@example.com', @Hash, N'Freelancer'), (N'freelancer06', N'freelancer06@example.com', @Hash, N'Freelancer'),
+           (N'freelancer07', N'freelancer07@example.com', @Hash, N'Freelancer'), (N'freelancer08', N'freelancer08@example.com', @Hash, N'Freelancer'),
+           (N'freelancer09', N'freelancer09@example.com', @Hash, N'Freelancer'), (N'freelancer10', N'freelancer10@example.com', @Hash, N'Freelancer');
 
     INSERT INTO dbo.Clients (AccountId, CompanyName, Country)
     SELECT a.AccountId, v.CompanyName, v.Country
