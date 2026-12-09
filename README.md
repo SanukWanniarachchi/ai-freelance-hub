@@ -15,6 +15,12 @@ The default workspace is the browser-local preview. The live UI is prepared for 
 
 Run `dotnet run --project src/AiFreelanceHub.Web --launch-profile http` and open `/marketplace-preview` at the URL printed by the app. Hire talent, Find work, and Admin preview use sample data. Project drafts are stored in the browser. The preview route is available in Development.
 
+## Skill Circuit UI demo
+
+Run `dotnet run --project src/AiFreelanceHub.Web --launch-profile http` and open `/app-demo` at the URL printed by the app. Choose Hire Talent, Find Work, or Staff Access. The demo uses the approved Terracotta design, supports light and dark modes, and saves sample workflow data in your browser.
+
+The demo runs in Development and uses sample accounts and records. It previews the three portals without a SQL Server connection.
+
 ## Projects database setup
 
 1. Install and seed the catalog module (`dbo.Clients`, `dbo.Services`, and `dbo.Skills`).
