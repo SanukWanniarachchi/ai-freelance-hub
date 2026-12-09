@@ -31,6 +31,29 @@ public sealed class ProposalRepository(HiringDb db)
         return Convert.ToInt32(output.Value);
     }
 
+    // verifies a proposal belongs to the specified project and client before accepting
+    public async Task<bool> BelongsToProjectAsync(
+        int proposalId, int projectId, int clientId, CancellationToken ct = default)
+    {
+        const string sql = """
+            SELECT 1
+            FROM dbo.Proposals AS pr
+            JOIN dbo.Projects  AS p ON p.ProjectId = pr.ProjectId
+            WHERE pr.ProposalId = @ProposalId
+              AND pr.ProjectId  = @ProjectId
+              AND p.ClientId    = @ClientId;
+            """;
+
+        await using var conn = db.CreateConnection();
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.AddInt("@ProposalId", proposalId);
+        cmd.AddInt("@ProjectId", projectId);
+        cmd.AddInt("@ClientId", clientId);
+
+        await conn.OpenAsync(ct);
+        return await cmd.ExecuteScalarAsync(ct) is not null;
+    }
+
     // client accepts a proposal (usp_AcceptProposal), the procedure checks the client owns the project
     public async Task<int> AcceptAsync(int proposalId, int clientId, CancellationToken ct = default)
     {

@@ -98,6 +98,15 @@ else if (p.Status != "Open")
 {
     <div class="alert alert-secondary">This project is no longer open for proposals.</div>
 }
+else if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+{
+    <div class="alert alert-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Viewing in read-only @(User.IsInRole("Admin") ? "Staff" : "Management") mode.</span>
+        <a class="hub-btn btn-sm" asp-page="@(User.IsInRole("Admin") ? "/Admin/Index" : "/Management/Index")">
+            ← Back to @(User.IsInRole("Admin") ? "staff overview" : "reports")
+        </a>
+    </div>
+}
 else if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Freelancer") && User.IsInRole("Client"))
 {
     <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">

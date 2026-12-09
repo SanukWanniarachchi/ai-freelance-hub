@@ -1,6 +1,26 @@
 @page
 @{
     ViewData["Title"] = "Access denied";
+    var backPage = User.IsInRole("Admin") ? "/Admin/Index"
+        : User.IsInRole("Manager") ? "/Management/Index"
+        : User.IsInRole("Client") ? "/Projects/Mine"
+        : User.IsInRole("Freelancer") ? "/Projects/Index"
+        : "/Index";
+    var backLabel = User.IsInRole("Admin") ? "Back to staff overview"
+        : User.IsInRole("Manager") ? "Back to reports"
+        : User.IsInRole("Client") ? "Back to my projects"
+        : User.IsInRole("Freelancer") ? "Back to find work"
+        : "Back to home";
 }
-<h1 class="h3">Access denied</h1>
-<p>Your account does not have permission to open this page.</p>
+
+<div class="hub-auth-wrap">
+    <div class="hub-auth-card">
+        <span class="hub-eyebrow">Permission required</span>
+        <h1>Access denied</h1>
+        <p class="hub-auth-sub">Your current account role does not have permission to open that page.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="hub-btn-primary" asp-page="@backPage">← @backLabel</a>
+            <a class="hub-btn" asp-page="/Index">Homepage</a>
+        </div>
+    </div>
+</div>

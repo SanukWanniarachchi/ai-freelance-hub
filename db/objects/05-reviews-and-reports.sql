@@ -40,3 +40,26 @@ GROUP BY
     YEAR(p.PaidAt),
     MONTH(p.PaidAt);
 GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Reviews_RequireCompletedProject
+ON dbo.Reviews
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    -- error 55001: reviews are only allowed once the project is Completed
+    IF EXISTS (
+        SELECT 1
+        FROM inserted AS i
+        JOIN dbo.Assignments AS a ON a.AssignmentId = i.AssignmentId
+        JOIN dbo.Projects AS p ON p.ProjectId = a.ProjectId
+        WHERE p.Status <> N'Completed')
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW 55001, N'Review rejected: reviews can only be submitted after the project is Completed.', 1;
+    END;
+END;
+GO

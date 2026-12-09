@@ -30,6 +30,11 @@ public class ProposalsModel(
 
         try
         {
+            if (!await proposalRepository.BelongsToProjectAsync(proposalId, id, clientId, ct))
+            {
+                TempData["Error"] = "That proposal does not belong to this project.";
+                return RedirectToPage(new { id });
+            }
 
             await proposalRepository.AcceptAsync(proposalId, clientId, ct);
             TempData["Message"] = "Proposal accepted. The project is now In Progress.";

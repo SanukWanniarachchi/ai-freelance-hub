@@ -23,10 +23,10 @@
             <p class="hub-auth-sub">Use your username or email to access your Buyer and Seller workspaces.</p>
         }
 
-        @if (Model.IsStaffPortal && signedInUser is not null)
+        @if (signedInUser is not null)
         {
             <p class="alert alert-info" role="status">
-                You are currently signed in as <strong>@@@signedInUser</strong>. Signing in below will switch this browser session to your Staff or Manager account.
+                You are currently signed in as <strong>@@@signedInUser</strong>. Signing in below will switch this browser session to @(Model.IsStaffPortal ? "your Staff or Manager account" : "another account").
             </p>
         }
 

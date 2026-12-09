@@ -29,10 +29,10 @@ public class IndexModel(LiveDatabase db) : PageModel
             WHERE a.Role IN (N'Client', N'Freelancer') ORDER BY a.Email
             """, r => new AccountRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4)), ct);
         Projects = await db.ReadAsync("""
-            SELECT p.Title, p.Status, COUNT(q.ProposalId)
+            SELECT p.ProjectId, p.Title, p.Status, COUNT(q.ProposalId)
             FROM dbo.Projects AS p LEFT JOIN dbo.Proposals AS q ON q.ProjectId = p.ProjectId
             GROUP BY p.ProjectId, p.Title, p.Status, p.CreatedAt ORDER BY p.CreatedAt DESC
-            """, r => new ProjectRow(r.GetString(0), r.GetString(1), r.GetInt32(2)), ct);
+            """, r => new ProjectRow(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3)), ct);
         Payments = await db.ReadAsync("""
             SELECT d.PaymentId, p.Title, d.Amount, d.Status
             FROM dbo.Payments AS d JOIN dbo.Assignments AS a ON a.AssignmentId = d.AssignmentId
@@ -72,6 +72,6 @@ public class IndexModel(LiveDatabase db) : PageModel
     }
 
     public record AccountRow(int Id, string Username, string Email, string Role, string Status);
-    public record ProjectRow(string Title, string Status, int Proposals);
+    public record ProjectRow(int Id, string Title, string Status, int Proposals);
     public record PaymentRow(int Id, string Project, decimal Amount, string Status);
 }

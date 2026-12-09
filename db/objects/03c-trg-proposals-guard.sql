@@ -29,6 +29,18 @@ BEGIN
             IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
             THROW 53021, N'Proposal rejected: a new proposal must have Status = Pending.', 1;
         END;
+
+        -- error 53024: an account holding both buyer and seller profiles cannot bid on its own project
+        IF EXISTS (SELECT 1
+                   FROM inserted AS i
+                   JOIN dbo.Projects AS p ON p.ProjectId = i.ProjectId
+                   JOIN dbo.Clients AS c ON c.ClientId = p.ClientId
+                   JOIN dbo.Freelancers AS f ON f.FreelancerId = i.FreelancerId
+                   WHERE c.AccountId = f.AccountId)
+        BEGIN
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW 53024, N'Proposal rejected: you cannot submit a proposal for your own project.', 1;
+        END;
     END
     -- otherwise it is an UPDATE
     ELSE

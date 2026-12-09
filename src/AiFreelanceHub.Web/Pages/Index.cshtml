@@ -2,6 +2,10 @@
 @{
     ViewData["Title"] = "Find the right fit for AI work";
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = User.IsInRole("Manager");
+    var isStaff = isAdmin || isManager;
+    var isClient = User.IsInRole("Client");
 }
 <div class="hub-landing">
     <section class="hub-hero" aria-labelledby="welcome-title">
@@ -13,6 +17,14 @@
                 <div class="hub-hero-actions">
                     <a class="hub-hero-cta" asp-page="/Account/Register">Create free account <span aria-hidden="true">→</span></a>
                     <a class="hub-hero-cta-ghost" asp-page="/Account/Login">Sign in</a>
+                </div>
+            }
+            else if (isStaff)
+            {
+                <div class="hub-hero-actions">
+                    <a class="hub-hero-cta" asp-page="@(isAdmin ? "/Admin/Index" : "/Management/Index")">
+                        @(isAdmin ? "Open staff console" : "Open executive reports") <span aria-hidden="true">→</span>
+                    </a>
                 </div>
             }
         </div>
@@ -27,11 +39,25 @@
         </div>
     </section>
     <nav class="hub-choices" aria-label="Choose a marketplace portal">
-        <a class="hub-choice hub-choice-hire" asp-page="@(User.IsInRole("Client") ? "/Projects/Mine" : signedIn ? "/Account/ActivateProfile" : "/Account/Register")" asp-route-role="@(!signedIn ? "Client" : null)" asp-route-mode="@(signedIn && !User.IsInRole("Client") ? "Client" : null)">
-            <div><h2>Hire Talent</h2><p>Post an AI project brief, compare proposals, and manage payments in one workspace.</p></div>
-            <div class="hub-card-art hub-card-people" aria-hidden="true"><b></b><b></b></div>
-            <span>@(User.IsInRole("Client") ? "Open buyer workspace" : "Start hiring") <i aria-hidden="true">↗</i></span>
-        </a>
+        @if (isStaff)
+        {
+            <a class="hub-choice hub-choice-hire" asp-page="@(isAdmin ? "/Admin/Index" : "/Management/Index")">
+                <div>
+                    <h2>@(isAdmin ? "Staff Console" : "Executive Reports")</h2>
+                    <p>@(isAdmin ? "Manage user accounts, the AI catalog, pending payments, and assignment disputes." : "Review confirmed monthly revenue, project status trends, client activity, and freelancer ratings.")</p>
+                </div>
+                <div class="hub-card-art hub-card-people" aria-hidden="true"><b></b><b></b></div>
+                <span>@(isAdmin ? "Open staff overview" : "Open manager reports") <i aria-hidden="true">↗</i></span>
+            </a>
+        }
+        else
+        {
+            <a class="hub-choice hub-choice-hire" asp-page="@(isClient ? "/Projects/Mine" : signedIn ? "/Account/ActivateProfile" : "/Account/Register")" asp-route-role="@(!signedIn ? "Client" : null)" asp-route-mode="@(signedIn && !isClient ? "Client" : null)">
+                <div><h2>Hire Talent</h2><p>Post an AI project brief, compare proposals, and manage payments in one workspace.</p></div>
+                <div class="hub-card-art hub-card-people" aria-hidden="true"><b></b><b></b></div>
+                <span>@(isClient ? "Open buyer workspace" : "Start hiring") <i aria-hidden="true">↗</i></span>
+            </a>
+        }
         <a class="hub-choice hub-choice-work" asp-page="/Projects/Index">
             <div><h2>Find Work</h2><p>Explore open AI projects by skill or service and submit proposals for work you can deliver.</p></div>
             <div class="hub-card-art hub-card-brief" aria-hidden="true"><b></b><b></b></div>
@@ -40,6 +66,6 @@
     </nav>
     <div class="hub-staff">
         <div><strong>Staff &amp; Management access</strong><p>Manage accounts, the AI skills catalog, disputes, payments, and executive reports.</p></div>
-        <a asp-page="@(User.IsInRole("Admin") ? "/Admin/Index" : User.IsInRole("Manager") ? "/Management/Index" : "/Account/Login")" asp-route-areaHint="staff">Staff portal <span aria-hidden="true">→</span></a>
+        <a asp-page="@(isAdmin ? "/Admin/Index" : isManager ? "/Management/Index" : "/Account/Login")" asp-route-areaHint="@(!isStaff ? "staff" : null)">Staff portal <span aria-hidden="true">→</span></a>
     </div>
 </div>
