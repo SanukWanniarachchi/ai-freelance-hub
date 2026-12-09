@@ -18,12 +18,18 @@ public sealed class LoginModel(
     public InputModel Input { get; set; } = new();
 
     public string? ReturnUrl { get; private set; }
+    public bool IsStaffPortal { get; private set; }
 
-    public void OnGet(string? returnUrl = null) => ReturnUrl = returnUrl;
-
-    public async Task<IActionResult> OnPostAsync(string? returnUrl = null, CancellationToken cancellationToken = default)
+    public void OnGet(string? returnUrl = null, string? areaHint = null)
     {
         ReturnUrl = returnUrl;
+        IsStaffPortal = string.Equals(areaHint, "staff", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public async Task<IActionResult> OnPostAsync(string? returnUrl = null, string? areaHint = null, CancellationToken cancellationToken = default)
+    {
+        ReturnUrl = returnUrl;
+        IsStaffPortal = string.Equals(areaHint, "staff", StringComparison.OrdinalIgnoreCase);
         if (!ModelState.IsValid) return Page();
 
         var account = await accounts.FindByEmailAsync(Input.Email, cancellationToken);
@@ -31,6 +37,12 @@ public sealed class LoginModel(
         if (!validHash || !string.Equals(account!.AccountStatus, "Active", StringComparison.Ordinal))
         {
             ModelState.AddModelError(string.Empty, "Email or password is incorrect.");
+            return Page();
+        }
+
+        if (IsStaffPortal && account.Role is not ("Admin" or "Manager"))
+        {
+            ModelState.AddModelError(string.Empty, "This portal is for Admin and Manager accounts only. Use the regular sign-in page for Buyer/Seller accounts.");
             return Page();
         }
 

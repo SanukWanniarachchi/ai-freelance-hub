@@ -1,23 +1,36 @@
 # Skill Circuit
 
-Skill Circuit is an AI projects and services marketplace. Users create a single marketplace account with a username and can switch between **Hiring (Buyer)** and **Working (Seller)** modes at any time. Buyers post projects, review bids, and hire specialists. Sellers manage their skills and services, submit proposals, and track assignments. Staff manage accounts, the AI catalog, payments, and disputes. Managers view live executive reports.
+**Skill Circuit** is an AI projects and services freelancing platform that connects clients and organizations with AI specialists across areas such as Machine Learning, Natural Language Processing, Computer Vision, Document OCR, and Data Analytics.
 
-## Run the full app locally
+Built with **ASP.NET Core Razor Pages (.NET 10)** and **Microsoft SQL Server (T-SQL)** using parameterized queries, a 3NF relational schema, stored procedures, triggers, user-defined functions, and views.
 
-The team uses .NET 10, SQL Server, and Razor Pages. On Windows, the quickest setup uses SQL Server Express LocalDB and the `sqlcmd` command-line tool. Run the following from the repository root in PowerShell.
+## Roles
+
+- **Buyer (Client)** — Post AI projects with required skills and budgets, search talent, review and accept proposals, record LKR payments, complete assignments, leave reviews, and raise disputes.
+- **Seller (Freelancer)** — Maintain a skills and services profile, browse and filter open projects, submit or withdraw proposals, track accepted assignments and payments, leave reviews, and raise disputes.
+- **Unified Marketplace Account** — Users sign up once with a unique username and can switch between **Hiring (Buyer)** and **Working (Seller)** modes from the same account.
+- **Admin (Staff)** — Manage client and freelancer accounts, maintain the shared AI skills and services catalog, monitor projects and proposals, confirm or decline recorded payments, and resolve disputes.
+- **Manager** — View live reports on monthly confirmed revenue, project counts by status and AI service, client activity, and freelancer ratings.
+
+## Project Structure
+
+- `src/AiFreelanceHub.Web` — ASP.NET Core Razor Pages web application
+- `db/` — SQL Server `schema/`, `objects/`, `seed/`, and `verification/` scripts
+- `scripts/` — Local database initialization script
+- `tools/AiFreelanceHub.LocalAccountSeeder` — Local demonstration account seeder
+- `tests/AiFreelanceHub.Web.Tests` — Automated authentication, authorization, and connection tests
+
+## Run Locally
+
+Prerequisites: **.NET 10 SDK**, **SQL Server LocalDB** (or SQL Server Express), and **`sqlcmd`**.
 
 ```powershell
 sqllocaldb start MSSQLLocalDB
 ./scripts/Initialize-LocalDatabase.ps1
 $env:ConnectionStrings__DefaultConnection = 'Server=(localdb)\MSSQLLocalDB;Database=SkillCircuit_Dev;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
-dotnet run --project src/AiFreelanceHub.Web --launch-profile https
 ```
 
-Open `http://localhost:5228` (or `https://localhost:7140` if your local dev certificate is trusted via `dotnet dev-certs https --trust`). The database installer creates a fresh database (`SkillCircuit_Dev`) and runs the schema, SQL objects, and sample data in order. It refuses to overwrite an existing database. To inspect the database in **SSMS 22**, connect with Windows Authentication to `(localdb)\MSSQLLocalDB` (or pass `-Server '.\SQLEXPRESS01'` to install on SQL Server Express).
-
-## Enable demonstration accounts
-
-Public registration creates one marketplace account with a unique username and lets the user start as a Buyer, Seller, or Both (and activate the other mode later in one step). Staff and Manager accounts are provisioned separately. To enable the seeded demonstration logins, run:
+Seed the local demonstration accounts (set any local password of 12+ characters):
 
 ```powershell
 $env:SkillCircuit__SeedPassword = [System.Net.NetworkCredential]::new('', (Read-Host 'Local test password (12+ characters)' -AsSecureString)).Password
@@ -25,19 +38,29 @@ dotnet run --project tools/AiFreelanceHub.LocalAccountSeeder -- --integration
 Remove-Item Env:SkillCircuit__SeedPassword
 ```
 
-| Portal | Username | Email |
+Start the application:
+
+```powershell
+dotnet run --project src/AiFreelanceHub.Web --launch-profile https
+```
+
+Open `http://localhost:5228` (or `https://localhost:7140`). You can inspect the live database in **SSMS 22** by connecting to `(localdb)\MSSQLLocalDB` (`SkillCircuit_Dev`).
+
+### Demo Accounts
+
+Sign in with either username or email using the password you entered during seeding:
+
+| Role | Username | Email |
 | --- | --- | --- |
-| Buyer (Client) | `client01` or `client02` | `client01@example.com` or `client02@example.com` |
-| Seller (Freelancer) | `freelancer01` or `freelancer02` | `freelancer01@example.com` or `freelancer02@example.com` |
-| Staff (Admin) | `admin01` | `admin01@example.test` |
+| Buyer (Client) | `client01`, `client02` | `client01@example.com`, `client02@example.com` |
+| Seller (Freelancer) | `freelancer01`, `freelancer02` | `freelancer01@example.com`, `freelancer02@example.com` |
+| Admin (Staff) | `admin01` | `admin01@example.test` |
 | Manager | `manager01` | `manager01@example.test` |
 
-Sign in with either your username or email and the password you entered.
+## Tests
 
-## Verify
+```powershell
+dotnet test AiFreelanceHub.slnx
+```
 
-- Run `dotnet test AiFreelanceHub.slnx`.
-- Run the SQL scripts in `db/verification/` in order on an isolated seeded test database. With legacy `sqlcmd`, use `-I` to enable `QUOTED_IDENTIFIER`.
-- From the live homepage, create a single account with a username or sign in as `client01`, post a project with a required skill, switch to or sign in as a seller to bid, accept the bid as the buyer, record a payment, confirm it as `admin01`, complete the assignment, leave both reviews, and check the confirmed total in `manager01` reports.
-
-The development-only `/app-demo` route is a browser-local UI preview. The homepage at `/` opens the SQL-backed application.
+SQL verification scripts are available in `db/verification/` and can be executed in order against a fresh seeded test database.

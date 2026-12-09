@@ -1,27 +1,52 @@
 @page
+@using System.Security.Claims
 @model AiFreelanceHub.Web.Pages.Account.LoginModel
 @{
-    ViewData["Title"] = "Sign in";
+    ViewData["Title"] = Model.IsStaffPortal ? "Staff portal sign in" : "Sign in";
+    var signedInUser = User.Identity?.IsAuthenticated == true
+        ? (User.FindFirstValue("Username") ?? User.Identity?.Name)
+        : null;
 }
 
 <div class="hub-auth-wrap">
     <div class="hub-auth-card">
-        <span class="hub-eyebrow">Welcome back</span>
-        <h1>Sign in to Skill Circuit</h1>
-        <p class="hub-auth-sub">Use your username or email to access your marketplace or staff workspace.</p>
+        @if (Model.IsStaffPortal)
+        {
+            <span class="hub-eyebrow">Staff &amp; Management · Restricted access</span>
+            <h1>Staff portal sign in</h1>
+            <p class="hub-auth-sub">Sign in with your provisioned Admin or Manager account to manage users, the AI catalog, payments, disputes, and executive reports.</p>
+        }
+        else
+        {
+            <span class="hub-eyebrow">Welcome back</span>
+            <h1>Sign in to Skill Circuit</h1>
+            <p class="hub-auth-sub">Use your username or email to access your Buyer and Seller workspaces.</p>
+        }
 
-        @if (TempData["RegistrationMessage"] is string notice)
+        @if (Model.IsStaffPortal && signedInUser is not null)
+        {
+            <p class="alert alert-info" role="status">
+                You are currently signed in as <strong>@@@signedInUser</strong>. Signing in below will switch this browser session to your Staff or Manager account.
+            </p>
+        }
+
+        @if (!Model.IsStaffPortal && TempData["RegistrationMessage"] is string notice)
         {
             <p class="alert alert-info" role="status">@notice</p>
         }
 
         <form method="post" class="d-grid gap-3">
             <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            @if (Model.IsStaffPortal)
+            {
+                <input type="hidden" name="areaHint" value="staff" />
+            }
             <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0" role="alert"></div>
 
             <div>
-                <label asp-for="Input.Email" class="form-label">Username or email</label>
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="e.g. client01 or you@example.com" />
+                <label asp-for="Input.Email" class="form-label">@(Model.IsStaffPortal ? "Staff username or email" : "Username or email")</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username"
+                       placeholder="@(Model.IsStaffPortal ? "e.g. admin01 or manager01" : "e.g. client01 or you@example.com")" />
                 <span asp-validation-for="Input.Email" class="text-danger small"></span>
             </div>
 
@@ -31,12 +56,20 @@
                 <span asp-validation-for="Input.Password" class="text-danger small"></span>
             </div>
 
-            <button type="submit" class="hub-btn-primary w-100 mt-1">Sign in</button>
+            <button type="submit" class="hub-btn-primary w-100 mt-1">@(Model.IsStaffPortal ? "Sign in to Staff portal" : "Sign in")</button>
         </form>
 
         <div class="hub-auth-foot">
-            <span>New to Skill Circuit?</span>
-            <a asp-page="/Account/Register">Create one account →</a>
+            @if (Model.IsStaffPortal)
+            {
+                <span>Staff &amp; Manager accounts are provisioned internally.</span>
+                <a asp-page="/Account/Login">← Marketplace sign in</a>
+            }
+            else
+            {
+                <span>New to Skill Circuit?</span>
+                <a asp-page="/Account/Register">Create one account →</a>
+            }
         </div>
     </div>
 </div>
