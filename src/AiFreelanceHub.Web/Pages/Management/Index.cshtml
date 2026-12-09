@@ -1,0 +1,30 @@
+@page
+@model AiFreelanceHub.Web.Pages.Management.IndexModel
+@{
+    ViewData["Title"] = "Manager reports";
+}
+<h1>Manager reports</h1>
+<section class="design-panel mb-3">
+    <h2 class="h4 p-3 mb-0">Monthly confirmed payments</h2>
+    <ul class="design-records">
+        @foreach (var month in Model.Months) { <li><strong>@month.Month</strong><span>@month.Count payments · LKR @month.Amount.ToString("N2")</span></li> }
+    </ul>
+</section>
+<section class="design-panel mb-3">
+    <h2 class="h4 p-3 mb-0">Projects by status</h2>
+    <ul class="design-records">
+        @foreach (var row in Model.Statuses) { <li><strong>@row.Status</strong><span>@row.Count</span></li> }
+    </ul>
+</section>
+<section class="design-panel mb-3">
+    <h2 class="h4 p-3 mb-0">Projects by service</h2>
+    <ul class="design-records">
+        @foreach (var row in Model.Services) { <li><strong>@row.Status</strong><span>@row.Count</span></li> }
+    </ul>
+</section>
+<section class="design-panel">
+    <h2 class="h4 p-3 mb-0">Freelancer ratings</h2>
+    <ul class="design-records">
+        @foreach (var row in Model.Ratings) { <li><strong>@row.Name</strong><span>@(row.Rating is decimal rating ? rating.ToString("N2") + "/5" : "No rating yet")</span></li> }
+    </ul>
+</section>

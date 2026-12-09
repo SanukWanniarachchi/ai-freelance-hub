@@ -1,0 +1,52 @@
+@page
+@model AiFreelanceHub.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Staff overview";
+}
+<h1>Staff overview</h1>
+<p><a asp-page="/Admin/Catalog">Manage AI skills and services</a></p>
+@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
+<section class="design-panel mb-3">
+    <h2 class="h4 p-3 mb-0">Accounts</h2>
+    <ul class="design-records">
+        @foreach (var account in Model.Accounts)
+        {
+            <li>
+                <div><strong>@account.Email</strong><small>@account.Role · @account.Status</small></div>
+                @if (account.Status is "Active" or "Suspended")
+                {
+                    <form method="post" asp-page-handler="Account" asp-route-id="@account.Id">
+                        <button type="submit" name="status" value="@(account.Status == "Active" ? "Suspended" : "Active")">@(account.Status == "Active" ? "Suspend" : "Reactivate")</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</section>
+<section class="design-panel mb-3">
+    <h2 class="h4 p-3 mb-0">Projects and proposals</h2>
+    <ul class="design-records">
+        @foreach (var project in Model.Projects)
+        {
+            <li><strong>@project.Title</strong><span>@project.Status · @project.Proposals proposals</span></li>
+        }
+    </ul>
+</section>
+<section class="design-panel">
+    <h2 class="h4 p-3 mb-0">Payments</h2>
+    <ul class="design-records">
+        @foreach (var payment in Model.Payments)
+        {
+            <li>
+                <div><strong>@payment.Project</strong><small>LKR @payment.Amount.ToString("N2") · @payment.Status</small></div>
+                @if (payment.Status == "Pending")
+                {
+                    <form method="post" asp-page-handler="Payment" asp-route-id="@payment.Id">
+                        <button type="submit" name="status" value="Confirmed">Confirm payment</button>
+                        <button type="submit" name="status" value="Failed">Mark failed</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</section>

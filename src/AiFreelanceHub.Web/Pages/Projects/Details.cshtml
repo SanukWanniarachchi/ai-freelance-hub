@@ -6,7 +6,6 @@
 }
 
 @* Project details and the proposal form for freelancers *@
-<partial name="_HiringNav" />
 <partial name="_HiringFlash" />
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
@@ -76,7 +75,7 @@ else if (p.Status != "Open")
 }
 else
 {
-    <div class="alert alert-secondary">Sign in as a freelancer to submit a proposal.</div>
+    <div class="alert alert-secondary"><a asp-page="/Account/Login" asp-route-returnUrl="@ViewContext.HttpContext.Request.Path">Sign in as a freelancer to submit a proposal.</a></div>
 }
 
 @section Scripts {

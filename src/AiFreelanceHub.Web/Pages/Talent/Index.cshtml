@@ -1,0 +1,21 @@
+@page
+@model AiFreelanceHub.Web.Pages.Talent.IndexModel
+@{
+    ViewData["Title"] = "Hire talent";
+}
+<h1>Hire talent</h1>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <label for="talent-search">Search by name, skill, or service</label>
+    <input id="talent-search" type="search" name="search" maxlength="100" value="@ViewContext.HttpContext.Request.Query["search"]" />
+    <button type="submit" class="design-primary">Search</button>
+</form>
+@if (Model.Freelancers.Count == 0) { <p>No matching freelancers.</p> }
+<ul class="design-records">
+    @foreach (var freelancer in Model.Freelancers)
+    {
+        <li>
+            <div><strong>@freelancer.Name</strong><small>@freelancer.Skills · @freelancer.Services</small></div>
+            <span>LKR @freelancer.Rate.ToString("N2")/hr · @(freelancer.Rating is decimal rating ? rating.ToString("N2") + "/5" : "No rating yet")</span>
+        </li>
+    }
+</ul>

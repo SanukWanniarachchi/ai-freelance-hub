@@ -1,19 +1,25 @@
 -- Run after loading the catalog and creating dbo.Projects and dbo.ProjectSkills.
--- Set these IDs to the corresponding records in the target test database.
+-- Look up the named sample records created by the catalog seed.
 IF @@TRANCOUNT <> 0 OR (@@OPTIONS & 2) = 2
 BEGIN
     RAISERROR ('Run the Projects seed in a standalone session with implicit transactions off.', 16, 1);
     RETURN;
 END;
 
-DECLARE @ClientA INT = NULL, @ClientB INT = NULL, @ClientC INT = NULL;
-DECLARE @LanguageServiceId INT = NULL, @DocumentServiceId INT = NULL, @AnalyticsServiceId INT = NULL;
-DECLARE @LanguageSkillId INT = NULL, @DocumentSkillId INT = NULL, @AnalyticsSkillId INT = NULL;
+DECLARE @ClientA INT = (SELECT c.ClientId FROM dbo.Clients AS c JOIN dbo.Accounts AS a ON a.AccountId = c.AccountId WHERE a.Email = N'client01@example.com');
+DECLARE @ClientB INT = (SELECT c.ClientId FROM dbo.Clients AS c JOIN dbo.Accounts AS a ON a.AccountId = c.AccountId WHERE a.Email = N'client02@example.com');
+DECLARE @ClientC INT = (SELECT c.ClientId FROM dbo.Clients AS c JOIN dbo.Accounts AS a ON a.AccountId = c.AccountId WHERE a.Email = N'client03@example.com');
+DECLARE @LanguageServiceId INT = (SELECT ServiceId FROM dbo.Services WHERE ServiceName = N'Language AI and Chatbots');
+DECLARE @DocumentServiceId INT = (SELECT ServiceId FROM dbo.Services WHERE ServiceName = N'Document Processing and OCR');
+DECLARE @AnalyticsServiceId INT = (SELECT ServiceId FROM dbo.Services WHERE ServiceName = N'Data Analytics and Dashboards');
+DECLARE @LanguageSkillId INT = (SELECT SkillId FROM dbo.Skills WHERE SkillName = N'Natural Language Processing');
+DECLARE @DocumentSkillId INT = (SELECT SkillId FROM dbo.Skills WHERE SkillName = N'OCR');
+DECLARE @AnalyticsSkillId INT = (SELECT SkillId FROM dbo.Skills WHERE SkillName = N'Data Analysis');
 
 IF @ClientA IS NULL OR @ClientB IS NULL OR @ClientC IS NULL
    OR @LanguageServiceId IS NULL OR @DocumentServiceId IS NULL OR @AnalyticsServiceId IS NULL
    OR @LanguageSkillId IS NULL OR @DocumentSkillId IS NULL OR @AnalyticsSkillId IS NULL
-    THROW 51010, 'Set the client, service, and skill IDs from the catalog seed first.', 1;
+    THROW 51010, 'Load the 01 sample catalog and profiles before seeding projects.', 1;
 
 DECLARE @SampleProjects TABLE
 (

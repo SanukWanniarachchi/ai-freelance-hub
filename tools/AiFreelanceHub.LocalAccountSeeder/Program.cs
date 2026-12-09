@@ -11,6 +11,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
     return 2;
 }
 
+if (args.Contains("--integration", StringComparer.Ordinal))
+    return await IntegrationAccounts.RunAsync(connectionString);
+
 var generated = new List<(SeedAccount User, string Password)>();
 foreach (var role in new[] { "Client", "Freelancer", "Admin", "Manager" })
 {

@@ -28,6 +28,9 @@ public class DetailsModel(
     // freelancer submits a proposal
     public async Task<IActionResult> OnPostSubmitAsync(int id, CancellationToken ct)
     {
+        if (User.Identity?.IsAuthenticated != true) return Challenge();
+        if (!User.IsInRole("Freelancer")) return Forbid();
+
         if (!await LoadAsync(id, ct))
         {
             return NotFound();
@@ -83,7 +86,7 @@ public class DetailsModel(
             CanSubmit = Project.Status == "Open" && MyProposal is null;
         }
 
-        return true;
+        return Project.Status == "Open" || IsOwner || MyProposal is not null || User.IsInRole("Admin") || User.IsInRole("Manager");
     }
 
     // proposal form fields and their rules

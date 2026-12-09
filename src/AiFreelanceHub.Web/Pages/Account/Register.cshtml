@@ -1,0 +1,26 @@
+@page
+@model AiFreelanceHub.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create an account";
+}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <h1>Create an account</h1>
+        <form method="post" class="d-grid gap-2">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <label asp-for="Input.Role">I want to</label>
+            <select asp-for="Input.Role"><option value="Client">Hire talent</option><option value="Freelancer">Find work</option></select>
+            <label asp-for="Input.Name">Company or full name</label>
+            <input asp-for="Input.Name" required maxlength="150" />
+            <label asp-for="Input.Email">Email</label>
+            <input asp-for="Input.Email" autocomplete="username" type="email" required maxlength="256" />
+            <label asp-for="Input.Password">Password (at least 12 characters)</label>
+            <input asp-for="Input.Password" autocomplete="new-password" type="password" minlength="12" maxlength="128" required />
+            <label asp-for="Input.Country">Country (clients)</label>
+            <input asp-for="Input.Country" maxlength="60" />
+            <label asp-for="Input.HourlyRate">Hourly rate in LKR (freelancers)</label>
+            <input asp-for="Input.HourlyRate" type="number" min="0.01" step="0.01" />
+            <div><button type="submit" class="design-primary">Create account</button> <a asp-page="/Account/Login">Sign in</a></div>
+        </form>
+    </div>
+</div>

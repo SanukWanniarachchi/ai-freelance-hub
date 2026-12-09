@@ -1,121 +1,37 @@
 @page
-@model IndexModel
-@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
-    ViewData["Title"] = "Profile workspace";
-    var sidebarPreview = string.Equals(Request.Query["layout"], "sidebar", StringComparison.OrdinalIgnoreCase);
-    ViewData["BodyClass"] = sidebarPreview ? "sidebar-preview" : null;
-    var workspaceEndpoint = Configuration["ProfileWorkspace:Endpoint"];
-    var liveWorkspace = !string.IsNullOrWhiteSpace(workspaceEndpoint);
+    ViewData["Title"] = "Find the right fit for AI work";
 }
-
-<section class="workspace-hero" aria-labelledby="page-title">
-    <div class="hero-copy">
-        <p class="workspace-label"><span></span> Profile workspace</p>
-        <h1 id="page-title">Build your profile</h1>
-        <p>Shape how clients see your profile, what you know, and the AI services you offer.</p>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-outer"></div><div class="orbit orbit-middle"></div><div class="orbit orbit-inner"></div>
-        <div class="orbit-core"></div><div class="orbit-point orbit-point-top"></div><div class="orbit-point orbit-point-bottom"></div>
-    </div>
-</section>
-
-<div class="workspace" id="profile-workspace" data-endpoint="@workspaceEndpoint">
-    @if (liveWorkspace)
-    {
-        @Html.AntiForgeryToken()
-    }
-    <div class="workspace-top">
-        @if (sidebarPreview)
-        {
-            <a class="brand workspace-brand" asp-page="/Index" asp-route-layout="sidebar" aria-label="AI Freelance Hub home">
-                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>AI Freelance Hub</span>
-            </a>
-        }
-        <div class="workspace-tabs" role="tablist" aria-label="Profile workspace" hidden="@liveWorkspace">
-            <button id="tab-profile" type="button" role="tab" aria-selected="true" aria-controls="panel-profile" data-tab="profile">Profile</button>
-            <button id="tab-skills" type="button" role="tab" aria-selected="false" aria-controls="panel-skills" tabindex="-1" data-tab="skills">Skills</button>
-            <button id="tab-services" type="button" role="tab" aria-selected="false" aria-controls="panel-services" tabindex="-1" data-tab="services">Services</button>
-            <button id="tab-client" type="button" role="tab" aria-selected="false" aria-controls="panel-client" tabindex="-1" data-tab="client">Client profile</button>
+<div class="hub-landing">
+    <section class="hub-hero" aria-labelledby="welcome-title">
+        <div class="hub-hero-copy">
+            <h1 id="welcome-title">Find the right fit<br /> <span class="hub-hero-gradient">for AI work.</span></h1>
+            <p>Hire a specialist for your next project, or find work that matches what you do best.</p>
         </div>
-        @if (!liveWorkspace)
-        {
-            <span class="preview-note"><span></span> Local preview</span>
-        }
-    </div>
-
-    <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" hidden="@liveWorkspace">
-        <div class="panel-grid">
-            <article class="surface editor">
-                <div class="section-heading">
-                    <h2>Freelancer profile</h2>
-                    <p>Edit the details clients see when they view your profile.</p>
-                </div>
-                <form class="profile-form" id="freelancer-form">
-                    <div class="field-row">
-                        <label>Display name<input name="name" required maxlength="70" value="Nimal Silva" /></label>
-                        <label>Professional title<input name="title" required maxlength="90" value="AI automation specialist" /></label>
-                    </div>
-                    <label>Location<input name="location" maxlength="90" value="Colombo, Sri Lanka" /></label>
-                    <label>Bio<textarea name="bio" rows="4" maxlength="500">I build chatbots and document-processing tools that help teams spend less time on repetitive work.</textarea></label>
-                    <button class="action" type="submit">Save profile</button>
-                </form>
-            </article>
-            <aside class="surface profile-preview" aria-labelledby="preview-heading">
-                <h2 id="preview-heading">Profile preview</h2>
-                <div class="preview-identity">
-                    <span class="profile-avatar" id="preview-avatar" aria-hidden="true">NS</span>
-                    <h3 id="preview-name">Nimal Silva</h3>
-                    <p class="preview-title" id="preview-title">AI automation specialist</p>
-                    <p class="preview-location" id="preview-location">Colombo, Sri Lanka</p>
-                </div>
-                <p class="preview-bio" id="preview-bio">I build chatbots and document-processing tools that help teams spend less time on repetitive work.</p>
-                <h4 class="preview-list-heading" id="preview-skills-heading">Skills</h4>
-                <ul class="chips" id="preview-skills" aria-labelledby="preview-skills-heading"></ul>
-                <h4 class="preview-list-heading" id="preview-services-heading">Services</h4>
-                <ul class="preview-services" id="preview-services" aria-labelledby="preview-services-heading"></ul>
-            </aside>
+        <div class="hub-hero-art" aria-hidden="true">
+            <div class="hub-hero-pattern">
+                @foreach (var symbol in "+ · ◇ ✦ × ◦ ◇ + ◦ · ✦ + · × ✦ ◦ + ◇ ◦ ◇ + ✦ · × ✦ ◦ · × ◇ +".Split(' '))
+                {
+                    <span>@symbol</span>
+                }
+            </div>
+            <div class="hub-circuit"><i></i><i></i><i></i><b></b><b></b><b></b></div>
         </div>
     </section>
-
-    <section id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" tabindex="0" hidden>
-        <article class="surface editor">
-            <div class="section-heading"><h2>Your AI skills</h2><p>Choose skills from the catalog to show what you can do.</p></div>
-            <ul class="chips editable-chips" id="selected-skills" aria-label="Selected skills"></ul>
-            <form class="inline-form" id="skill-form">
-                <label for="skill-select">Available skills<select id="skill-select" required></select></label>
-                <button class="action" type="submit">Add skill</button>
-            </form>
-        </article>
-    </section>
-
-    <section id="panel-services" role="tabpanel" aria-labelledby="tab-services" tabindex="0" hidden>
-        <article class="surface editor">
-            <div class="section-heading"><h2>Services catalog</h2><p>Choose which services appear on your freelancer profile.</p></div>
-            <div class="service-grid" id="service-grid"></div>
-        </article>
-    </section>
-
-    <section id="panel-client" role="tabpanel" aria-labelledby="tab-client" tabindex="0" hidden>
-        <article class="surface editor">
-            <div class="section-heading"><h2>Client profile</h2><p>Edit your organization details and introduce yourself to freelancers.</p></div>
-            <form class="profile-form" id="client-form">
-                <div class="field-row">
-                    <label>Organization name<input name="organization" required maxlength="90" value="Harbor Retail" /></label>
-                    <label>Location<input name="location" maxlength="90" value="Colombo, Sri Lanka" /></label>
-                </div>
-                <label>About the organization<textarea name="about" rows="4" maxlength="500">An independent retail team exploring AI tools for customer support.</textarea></label>
-                <button class="action" type="submit">Save client profile</button>
-            </form>
-        </article>
-    </section>
-
-    <p class="workspace-status" id="workspace-status" role="status"></p>
-    <button class="secondary-action" id="workspace-retry" type="button" hidden>Retry loading</button>
+    <nav class="hub-choices" aria-label="Choose a marketplace portal">
+        <a class="hub-choice hub-choice-hire" asp-page="@(User.IsInRole("Client") ? "/Projects/Mine" : "/Account/Login")" asp-route-areaHint="client">
+            <div><h2>Hire Talent</h2><p>Post a brief and find an AI specialist to build it.</p></div>
+            <div class="hub-card-art hub-card-people" aria-hidden="true"><b></b><b></b></div>
+            <span>Open client portal <i aria-hidden="true">↗</i></span>
+        </a>
+        <a class="hub-choice hub-choice-work" asp-page="/Projects/Index">
+            <div><h2>Find Work</h2><p>Explore AI projects and send a proposal for work you can deliver.</p></div>
+            <div class="hub-card-art hub-card-brief" aria-hidden="true"><b></b><b></b></div>
+            <span>Browse open projects <i aria-hidden="true">→</i></span>
+        </a>
+    </nav>
+    <div class="hub-staff">
+        <div><strong>Staff access</strong><p>Manage accounts, the catalog, and reports.</p></div>
+        <a asp-page="@(User.IsInRole("Admin") ? "/Admin/Index" : User.IsInRole("Manager") ? "/Management/Index" : "/Account/Login")" asp-route-areaHint="staff">Staff portal <span aria-hidden="true">→</span></a>
+    </div>
 </div>
-
-@section Scripts {
-    <script type="module" src="~/js/workspace.js" asp-append-version="true"></script>
-}

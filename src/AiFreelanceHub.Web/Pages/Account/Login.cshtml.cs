@@ -27,8 +27,7 @@ public sealed class LoginModel(
         if (!ModelState.IsValid) return Page();
 
         var account = await accounts.FindByEmailAsync(Input.Email, cancellationToken);
-        var validHash = account is not null && passwordHasher.VerifyHashedPassword(account, account.PasswordHash, Input.Password)
-            != PasswordVerificationResult.Failed;
+        var validHash = account is not null && VerifyPassword(account);
         if (!validHash || !string.Equals(account!.AccountStatus, "Active", StringComparison.Ordinal))
         {
             ModelState.AddModelError(string.Empty, "Email or password is incorrect.");
@@ -56,7 +55,27 @@ public sealed class LoginModel(
             new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
 
         if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)) return LocalRedirect(ReturnUrl);
-        return RedirectToPage("/Index");
+        return RedirectToPage(account.Role switch
+        {
+            "Client" => "/Projects/Mine",
+            "Freelancer" => "/Projects/Index",
+            "Admin" => "/Admin/Index",
+            "Manager" => "/Management/Index",
+            _ => "/Index"
+        });
+    }
+
+    private bool VerifyPassword(AccountCredential account)
+    {
+        try
+        {
+            return passwordHasher.VerifyHashedPassword(account, account.PasswordHash, Input.Password) != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            // Sample data includes non-login profiles whose placeholder is not a password hash.
+            return false;
+        }
     }
 
     private static bool HasValidProfileContract(AccountCredential account) => account.Role switch

@@ -1,0 +1,23 @@
+@page
+@model AiFreelanceHub.Web.Pages.Admin.DisputesModel
+@{
+    ViewData["Title"] = "Disputes";
+}
+<h1>Disputes</h1>
+@if (Model.Message is { } message) { <p class="alert alert-info" role="status">@message</p> }
+@if (Model.Items.Count == 0) { <p>No disputes have been reported.</p> }
+<ul class="design-records">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+            <div><strong>@item.Title · @item.Status</strong><small>@item.Reporter · @item.Reason</small><small>@item.Resolution</small></div>
+            @if (item.Status == "Open")
+            {
+                <form method="post" asp-page-handler="Resolve" asp-route-id="@item.Id" class="d-grid gap-2">
+                    <textarea name="resolution" aria-label="Resolution" maxlength="1000" required></textarea>
+                    <button type="submit">Resolve dispute</button>
+                </form>
+            }
+        </li>
+    }
+</ul>
