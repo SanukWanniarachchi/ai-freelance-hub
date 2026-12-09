@@ -1,0 +1,46 @@
+@page "/app-demo"
+@inject IWebHostEnvironment HostEnvironment
+@{
+    if (!HostEnvironment.IsDevelopment())
+    {
+        Response.StatusCode = 404;
+        return;
+    }
+    Layout = null;
+}
+<!doctype html>
+<html lang="en" data-theme="terracotta">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Circuit | Interactive Demo</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-demo.css" asp-append-version="true" />
+    <script src="~/js/app-demo.js" asp-append-version="true" defer></script>
+</head>
+<body class="portal-design hub-demo" data-appearance="dark">
+    <header class="hub-header">
+        <a href="#" class="hub-brand"><span aria-hidden="true"></span>Skill Circuit</a>
+        <div class="hub-header-tools">
+            <span class="design-role">Interactive demo</span>
+            <button id="hub-appearance" type="button" aria-label="Dark mode" aria-pressed="true" title="Switch to light mode">
+                <span class="hub-mode-glyph" aria-hidden="true"></span>
+            </button>
+        </div>
+    </header>
+    <main id="hub-app" class="design-main"></main>
+    <p id="hub-status" class="hub-toast" role="status" hidden></p>
+    <dialog id="hub-dialog" class="design-dialog" aria-labelledby="hub-dialog-title">
+        <h2 id="hub-dialog-title"></h2>
+        <form id="hub-form">
+            <div id="hub-fields"></div>
+            <p id="hub-error" role="alert" hidden></p>
+            <div class="hub-row-actions">
+                <button id="hub-cancel" type="button">Cancel</button>
+                <button id="hub-submit" class="design-primary" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>
