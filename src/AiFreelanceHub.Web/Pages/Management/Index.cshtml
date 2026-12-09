@@ -11,7 +11,7 @@
     <div>
         <span class="hub-eyebrow">Management insights</span>
         <h1>Executive reports</h1>
-        <p>Live figures derived directly from confirmed SQL Server payments, projects, and freelancer reviews.</p>
+        <p>Live figures derived directly from confirmed SQL Server payments, projects, clients, services, and freelancer reviews.</p>
     </div>
 </div>
 
@@ -23,6 +23,10 @@
     <div class="hub-stat">
         <span>Total projects</span>
         <strong>@totalProjects</strong>
+    </div>
+    <div class="hub-stat">
+        <span>Clients</span>
+        <strong>@Model.Clients.Count</strong>
     </div>
     <div class="hub-stat">
         <span>Rated freelancers</span>
@@ -79,3 +83,35 @@
         </ul>
     </section>
 </div>
+
+<section class="hub-panel mt-3">
+    <div class="hub-panel-head">
+        <h2>Client activity</h2>
+        <span class="hub-badge hub-badge-muted hub-num">@Model.Clients.Count client@(Model.Clients.Count == 1 ? "" : "s")</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Client / organization</th>
+                    <th>Country</th>
+                    <th class="text-center">Projects posted</th>
+                    <th class="text-end">Confirmed spend (LKR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var client in Model.Clients)
+                {
+                    <tr>
+                        <td><strong>@client.CompanyName</strong></td>
+                        <td class="text-muted">@client.Country</td>
+                        <td class="text-center hub-num"><span class="hub-badge hub-badge-muted">@client.ProjectCount</span></td>
+                        <td class="text-end hub-num">
+                            <strong class="@(client.ConfirmedSpend > 0 ? "" : "text-muted fw-normal")">LKR @client.ConfirmedSpend.ToString("N2")</strong>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

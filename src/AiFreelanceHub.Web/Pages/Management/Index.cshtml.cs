@@ -9,6 +9,8 @@ public class IndexModel(LiveDatabase db) : PageModel
     public List<StatusRow> Statuses { get; private set; } = [];
     public List<StatusRow> Services { get; private set; } = [];
     public List<RatingRow> Ratings { get; private set; } = [];
+    public List<ClientRow> Clients { get; private set; } = [];
+
     public async Task OnGetAsync(CancellationToken ct)
     {
         Months = await db.ReadAsync("""
@@ -26,9 +28,24 @@ public class IndexModel(LiveDatabase db) : PageModel
             SELECT FullName, dbo.fn_GetFreelancerAverageRating(FreelancerId)
             FROM dbo.Freelancers ORDER BY FullName
             """, r => new RatingRow(r.GetString(0), r.IsDBNull(1) ? null : r.GetDecimal(1)), ct);
+        Clients = await db.ReadAsync("""
+            SELECT c.CompanyName,
+                   c.Country,
+                   (SELECT COUNT(*) FROM dbo.Projects AS p WHERE p.ClientId = c.ClientId) AS ProjectCount,
+                   COALESCE((
+                       SELECT SUM(pay.Amount)
+                       FROM dbo.Payments AS pay
+                       JOIN dbo.Assignments AS a ON a.AssignmentId = pay.AssignmentId
+                       JOIN dbo.Projects AS p ON p.ProjectId = a.ProjectId
+                       WHERE p.ClientId = c.ClientId AND pay.Status = N'Confirmed'
+                   ), CONVERT(DECIMAL(12,2), 0)) AS ConfirmedSpend
+            FROM dbo.Clients AS c
+            ORDER BY ConfirmedSpend DESC, ProjectCount DESC, c.CompanyName
+            """, r => new ClientRow(r.GetString(0), r.GetString(1), r.GetInt32(2), r.GetDecimal(3)), ct);
     }
 
     public record MonthRow(string Month, int Count, decimal Amount);
     public record StatusRow(string Status, int Count);
     public record RatingRow(string Name, decimal? Rating);
+    public record ClientRow(string CompanyName, string Country, int ProjectCount, decimal ConfirmedSpend);
 }
